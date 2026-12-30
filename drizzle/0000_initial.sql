@@ -220,47 +220,90 @@ CREATE TABLE "push_subscriptions" (
 	CONSTRAINT "push_subscriptions_endpoint_unique" UNIQUE("endpoint")
 );
 --> statement-breakpoint
-ALTER TABLE "academic_profiles" ADD CONSTRAINT "academic_profiles_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "course_workspaces" ADD CONSTRAINT "course_workspaces_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "lecture_recordings" ADD CONSTRAINT "lecture_recordings_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "lecture_recordings" ADD CONSTRAINT "lecture_recordings_object_id_notebook_material_objects_id_fk" FOREIGN KEY ("object_id") REFERENCES "public"."notebook_material_objects"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_calendar_events" ADD CONSTRAINT "manual_calendar_events_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_calendar_events" ADD CONSTRAINT "manual_calendar_events_course_fk" FOREIGN KEY ("course_id","user_id") REFERENCES "public"."manual_courses"("id","user_id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_complementary_activities" ADD CONSTRAINT "manual_complementary_activities_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_course_assessments" ADD CONSTRAINT "manual_course_assessments_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_course_assessments" ADD CONSTRAINT "manual_course_assessments_course_fk" FOREIGN KEY ("course_id","user_id") REFERENCES "public"."manual_courses"("id","user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_course_meetings" ADD CONSTRAINT "manual_course_meetings_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_course_meetings" ADD CONSTRAINT "manual_course_meetings_course_fk" FOREIGN KEY ("course_id","user_id") REFERENCES "public"."manual_courses"("id","user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "manual_courses" ADD CONSTRAINT "manual_courses_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_files" ADD CONSTRAINT "notebook_material_files_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_files" ADD CONSTRAINT "notebook_material_files_object_id_notebook_material_objects_id_fk" FOREIGN KEY ("object_id") REFERENCES "public"."notebook_material_objects"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_files" ADD CONSTRAINT "notebook_material_files_folder_fk" FOREIGN KEY ("folder_id") REFERENCES "public"."notebook_material_folders"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_folders" ADD CONSTRAINT "notebook_material_folders_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_folders" ADD CONSTRAINT "notebook_material_folders_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."notebook_material_folders"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_objects" ADD CONSTRAINT "notebook_material_objects_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_references" ADD CONSTRAINT "notebook_material_references_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notebook_material_references" ADD CONSTRAINT "notebook_material_references_material_id_notebook_material_files_id_fk" FOREIGN KEY ("material_id") REFERENCES "public"."notebook_material_files"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notes_workspaces" ADD CONSTRAINT "notes_workspaces_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "notice_states" ADD CONSTRAINT "notice_states_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "onedrive_connections" ADD CONSTRAINT "onedrive_connections_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "push_subscriptions" ADD CONSTRAINT "push_subscriptions_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE UNIQUE INDEX "course_workspaces_user_room_idx" ON "course_workspaces" USING btree ("user_id","room_id");--> statement-breakpoint
-CREATE INDEX "course_workspaces_user_updated_idx" ON "course_workspaces" USING btree ("user_id","updated_at");--> statement-breakpoint
-CREATE INDEX "lecture_recordings_user_note_idx" ON "lecture_recordings" USING btree ("user_id","note_id","created_at");--> statement-breakpoint
-CREATE INDEX "lecture_recordings_user_course_idx" ON "lecture_recordings" USING btree ("user_id","course_code","period");--> statement-breakpoint
-CREATE INDEX "manual_calendar_events_user_date_idx" ON "manual_calendar_events" USING btree ("user_id","start_date");--> statement-breakpoint
-CREATE INDEX "manual_complementary_activities_user_idx" ON "manual_complementary_activities" USING btree ("user_id","created_at");--> statement-breakpoint
-CREATE INDEX "manual_course_assessments_user_course_idx" ON "manual_course_assessments" USING btree ("user_id","course_id");--> statement-breakpoint
-CREATE INDEX "manual_course_meetings_user_course_idx" ON "manual_course_meetings" USING btree ("user_id","course_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "manual_courses_identity_idx" ON "manual_courses" USING btree ("id","user_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "manual_courses_user_period_code_idx" ON "manual_courses" USING btree ("user_id","period","code","class_code");--> statement-breakpoint
-CREATE INDEX "manual_courses_user_period_idx" ON "manual_courses" USING btree ("user_id","period");--> statement-breakpoint
-CREATE INDEX "notebook_material_files_user_notebook_idx" ON "notebook_material_files" USING btree ("user_id","notebook_id","folder_id","updated_at");--> statement-breakpoint
-CREATE INDEX "notebook_material_files_user_deleted_idx" ON "notebook_material_files" USING btree ("user_id","deleted_at","updated_at");--> statement-breakpoint
-CREATE INDEX "notebook_material_files_object_idx" ON "notebook_material_files" USING btree ("object_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "notebook_material_folders_identity_idx" ON "notebook_material_folders" USING btree ("id","user_id","notebook_id");--> statement-breakpoint
-CREATE INDEX "notebook_material_folders_user_notebook_idx" ON "notebook_material_folders" USING btree ("user_id","notebook_id","parent_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "notebook_material_objects_user_hash_idx" ON "notebook_material_objects" USING btree ("user_id","sha256");--> statement-breakpoint
-CREATE UNIQUE INDEX "notebook_material_references_unique_idx" ON "notebook_material_references" USING btree ("user_id","material_id","note_id","kind");--> statement-breakpoint
-CREATE INDEX "notebook_material_references_material_idx" ON "notebook_material_references" USING btree ("user_id","material_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "course_workspaces_user_room_idx" ON "course_workspaces" USING btree ("user_id","room_id");
+--> statement-breakpoint
+CREATE UNIQUE INDEX "manual_courses_identity_idx" ON "manual_courses" USING btree ("id","user_id");
+--> statement-breakpoint
+CREATE UNIQUE INDEX "manual_courses_user_period_code_idx" ON "manual_courses" USING btree ("user_id","period","code","class_code");
+--> statement-breakpoint
+CREATE UNIQUE INDEX "notebook_material_folders_identity_idx" ON "notebook_material_folders" USING btree ("id","user_id","notebook_id");
+--> statement-breakpoint
+CREATE UNIQUE INDEX "notebook_material_objects_user_hash_idx" ON "notebook_material_objects" USING btree ("user_id","sha256");
+--> statement-breakpoint
+CREATE UNIQUE INDEX "notebook_material_references_unique_idx" ON "notebook_material_references" USING btree ("user_id","material_id","note_id","kind");
+--> statement-breakpoint
 CREATE UNIQUE INDEX "notice_states_user_notice_idx" ON "notice_states" USING btree ("user_id","notice_id");
+--> statement-breakpoint
+ALTER TABLE "academic_profiles" ADD CONSTRAINT "academic_profiles_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "course_workspaces" ADD CONSTRAINT "course_workspaces_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "lecture_recordings" ADD CONSTRAINT "lecture_recordings_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "lecture_recordings" ADD CONSTRAINT "lecture_recordings_object_id_notebook_material_objects_id_fk" FOREIGN KEY ("object_id") REFERENCES "public"."notebook_material_objects"("id") ON DELETE restrict ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_calendar_events" ADD CONSTRAINT "manual_calendar_events_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_calendar_events" ADD CONSTRAINT "manual_calendar_events_course_fk" FOREIGN KEY ("course_id","user_id") REFERENCES "public"."manual_courses"("id","user_id") ON DELETE set null ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_complementary_activities" ADD CONSTRAINT "manual_complementary_activities_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_course_assessments" ADD CONSTRAINT "manual_course_assessments_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_course_assessments" ADD CONSTRAINT "manual_course_assessments_course_fk" FOREIGN KEY ("course_id","user_id") REFERENCES "public"."manual_courses"("id","user_id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_course_meetings" ADD CONSTRAINT "manual_course_meetings_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_course_meetings" ADD CONSTRAINT "manual_course_meetings_course_fk" FOREIGN KEY ("course_id","user_id") REFERENCES "public"."manual_courses"("id","user_id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "manual_courses" ADD CONSTRAINT "manual_courses_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_files" ADD CONSTRAINT "notebook_material_files_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_files" ADD CONSTRAINT "notebook_material_files_object_id_notebook_material_objects_id_fk" FOREIGN KEY ("object_id") REFERENCES "public"."notebook_material_objects"("id") ON DELETE restrict ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_files" ADD CONSTRAINT "notebook_material_files_folder_fk" FOREIGN KEY ("folder_id") REFERENCES "public"."notebook_material_folders"("id") ON DELETE set null ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_folders" ADD CONSTRAINT "notebook_material_folders_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_folders" ADD CONSTRAINT "notebook_material_folders_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."notebook_material_folders"("id") ON DELETE set null ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_objects" ADD CONSTRAINT "notebook_material_objects_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_references" ADD CONSTRAINT "notebook_material_references_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notebook_material_references" ADD CONSTRAINT "notebook_material_references_material_id_notebook_material_files_id_fk" FOREIGN KEY ("material_id") REFERENCES "public"."notebook_material_files"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notes_workspaces" ADD CONSTRAINT "notes_workspaces_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "notice_states" ADD CONSTRAINT "notice_states_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "onedrive_connections" ADD CONSTRAINT "onedrive_connections_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+ALTER TABLE "push_subscriptions" ADD CONSTRAINT "push_subscriptions_user_id_app_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."app_users"("id") ON DELETE cascade ON UPDATE no action;
+--> statement-breakpoint
+CREATE INDEX "course_workspaces_user_updated_idx" ON "course_workspaces" USING btree ("user_id","updated_at");
+--> statement-breakpoint
+CREATE INDEX "lecture_recordings_user_note_idx" ON "lecture_recordings" USING btree ("user_id","note_id","created_at");
+--> statement-breakpoint
+CREATE INDEX "lecture_recordings_user_course_idx" ON "lecture_recordings" USING btree ("user_id","course_code","period");
+--> statement-breakpoint
+CREATE INDEX "manual_calendar_events_user_date_idx" ON "manual_calendar_events" USING btree ("user_id","start_date");
+--> statement-breakpoint
+CREATE INDEX "manual_complementary_activities_user_idx" ON "manual_complementary_activities" USING btree ("user_id","created_at");
+--> statement-breakpoint
+CREATE INDEX "manual_course_assessments_user_course_idx" ON "manual_course_assessments" USING btree ("user_id","course_id");
+--> statement-breakpoint
+CREATE INDEX "manual_course_meetings_user_course_idx" ON "manual_course_meetings" USING btree ("user_id","course_id");
+--> statement-breakpoint
+CREATE INDEX "manual_courses_user_period_idx" ON "manual_courses" USING btree ("user_id","period");
+--> statement-breakpoint
+CREATE INDEX "notebook_material_files_user_notebook_idx" ON "notebook_material_files" USING btree ("user_id","notebook_id","folder_id","updated_at");
+--> statement-breakpoint
+CREATE INDEX "notebook_material_files_user_deleted_idx" ON "notebook_material_files" USING btree ("user_id","deleted_at","updated_at");
+--> statement-breakpoint
+CREATE INDEX "notebook_material_files_object_idx" ON "notebook_material_files" USING btree ("object_id");
+--> statement-breakpoint
+CREATE INDEX "notebook_material_folders_user_notebook_idx" ON "notebook_material_folders" USING btree ("user_id","notebook_id","parent_id");
+--> statement-breakpoint
+CREATE INDEX "notebook_material_references_material_idx" ON "notebook_material_references" USING btree ("user_id","material_id");
