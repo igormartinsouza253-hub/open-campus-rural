@@ -8,9 +8,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAcademic } from "@/components/academic-provider";
+import { CAMPUS_CONFIG } from "@/lib/campus-config";
 import { CampusMap, type CampusMapPlace } from "@/components/campus-map";
 import {
-  CAMPUS_OVERVIEW, CAMPUS_PLACES, googleMapsDirectionsUrl, resolveCampusPlace,
+  CAMPUS_OVERVIEW, CAMPUS_PLACES, campusDirectionsUrl, resolveCampusPlace,
   type CampusPlace, type CampusPlaceCategory,
 } from "@/lib/campus-locations";
 import type { CampusAlert, CampusAlertCategory, CampusData, RestaurantHours } from "@/lib/campus-types";
@@ -25,12 +26,12 @@ type Loan = { id: string; title: string; dueDate: string };
 const places = CAMPUS_PLACES;
 
 const support = [
-  { icon: Building2, title: "Coordenação de Sistemas de Informação", detail: "ICE · segunda a sexta, 08h–17h", email: "sistemasdeinformacao@ufrrj.br", phone: "(21) 3787-3981", href: "https://cursos.ufrrj.br/grad/sistemas/coordenacao/" },
-  { icon: HeartHandshake, title: "Assistência estudantil", detail: "Auxílios, permanência, alimentação, transporte e moradia", email: "seape@ufrrj.br", href: "https://portal.ufrrj.br/pro-reitoria-de-assuntos-estudantis/" },
-  { icon: Hospital, title: "Divisão de Saúde", detail: "Postinho do campus de Seropédica", email: "divisadesaude@ufrrj.br", phone: "(21) 2681-4644", href: "https://portal.ufrrj.br/conheca-os-servicos-de-apoio-psicologico-e-social-oferecidos-pela-ufrrj/" },
-  { icon: HeartHandshake, title: "Apoio psicológico — SEPsi", detail: "Serviço-escola · segunda a sexta, 08h–17h", email: "spa.ufrrj@gmail.com", href: "https://portal.ufrrj.br/conheca-os-servicos-de-apoio-psicologico-e-social-oferecidos-pela-ufrrj/" },
-  { icon: ShieldAlert, title: "Segurança e emergência — DGV", detail: "Atendimento emergencial no campus", phone: "(21) 2681-4646", href: "https://portal.ufrrj.br/manual-do-calouro-da-ufrrj/" },
-  { icon: Building2, title: "Residência estudantil", detail: "Setor de Residência Estudantil · 08h–17h", email: "sere@ufrrj.br", phone: "(21) 2681-4687", href: "https://institucional.ufrrj.br/residenciaestudantil/informacoes-setoriais/" },
+  { icon: Building2, title: "Coordenação de Sistemas de Informação", detail: "ICE · segunda a sexta, 08h–17h", email: CAMPUS_CONFIG.sources.coordinationEmail, phone: "(21) 3787-3981", href: CAMPUS_CONFIG.sources.coordinationUrl },
+  { icon: HeartHandshake, title: "Assistência estudantil", detail: "Auxílios, permanência, alimentação, transporte e moradia", email: CAMPUS_CONFIG.sources.studentSupportEmail, href: CAMPUS_CONFIG.sources.studentSupportUrl },
+  { icon: Hospital, title: "Divisão de Saúde", detail: "Atendimento de saúde no campus", email: CAMPUS_CONFIG.sources.healthEmail, phone: "(21) 2681-4644", href: CAMPUS_CONFIG.sources.healthUrl },
+  { icon: HeartHandshake, title: "Apoio psicológico — SEPsi", detail: "Serviço-escola · segunda a sexta, 08h–17h", email: CAMPUS_CONFIG.sources.psychologyEmail, href: CAMPUS_CONFIG.sources.healthUrl },
+  { icon: ShieldAlert, title: "Segurança e emergência — DGV", detail: "Atendimento emergencial no campus", phone: "(21) 2681-4646", href: CAMPUS_CONFIG.sources.securityUrl },
+  { icon: Building2, title: "Residência estudantil", detail: "Setor de Residência Estudantil · 08h–17h", email: CAMPUS_CONFIG.sources.residenceEmail, phone: "(21) 2681-4687", href: CAMPUS_CONFIG.sources.residenceUrl },
 ];
 
 const alertInfo: Record<CampusAlertCategory, { label: string; className: string }> = {
@@ -42,7 +43,7 @@ const alertInfo: Record<CampusAlertCategory, { label: string; className: string 
 };
 
 const LOANS_KEY = "campus-rural-library-loans-v1";
-const PERGAMUM_LOGIN = "http://pergamum.ufrrj.br/biblioteca_s/php/login_usu.php?flag=index.php";
+const PERGAMUM_LOGIN = CAMPUS_CONFIG.sources.libraryLoginUrl;
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" }).format(new Date(value));
 }
@@ -201,7 +202,7 @@ export function CampusHub({ initialData }: { initialData: CampusData }) {
           <CardContent className="flex h-full flex-col p-5">
             <div className="flex items-start justify-between gap-3"><span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${hasClass ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"}`}><MapPin className="size-5" /></span><div className="flex flex-col items-end gap-1.5">{hasClass && <Badge>Você tem aula aqui</Badge>}<Badge variant="secondary">{place.category}</Badge></div></div>
             <h2 className="mt-4 font-semibold">{place.name}</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">{place.description}</p><p className="mt-3 text-xs leading-5 text-muted-foreground"><MapPin className="mr-1 inline size-3.5" />{place.address}</p><p className="flex-1 font-mono text-[10px] text-muted-foreground">{place.latitude.toFixed(6)}, {place.longitude.toFixed(6)}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={() => focusPlace(place)}><Map />Ver no mapa</Button><Button asChild size="sm" variant="ghost" className="text-primary"><a href={googleMapsDirectionsUrl(place)} target="_blank" rel="noreferrer"><Navigation />Traçar rota <ArrowUpRight /></a></Button></div>
+            <div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={() => focusPlace(place)}><Map />Ver no mapa</Button><Button asChild size="sm" variant="ghost" className="text-primary"><a href={campusDirectionsUrl(place)} target="_blank" rel="noreferrer"><Navigation />Traçar rota <ArrowUpRight /></a></Button></div>
           </CardContent>
         </Card>;
         })}
@@ -236,8 +237,8 @@ export function CampusHub({ initialData }: { initialData: CampusData }) {
         <CardContent className="grid gap-3">
           <InfoLine icon={RefreshCw} title="Renovação on-line" description="Permitida até três vezes, se o item não estiver reservado ou atrasado." />
           <InfoLine icon={Clock3} title="Reserva" description="Quando liberado, o item fica disponível por 48 horas." />
-          <InfoLine icon={Phone} title="Atendimento" description="srbc@ufrrj.br · (21) 2681-4631 / 2681-4633" />
-          <div className="mt-2 flex flex-wrap gap-2"><Button asChild><a href={PERGAMUM_LOGIN} target="_blank" rel="noreferrer">Entrar no Pergamum <ExternalLink /></a></Button><Button asChild variant="outline"><a href="https://institucional.ufrrj.br/biblioteca/produtos-e-servicos/renovacao-e-reservas/" target="_blank" rel="noreferrer">Orientações oficiais</a></Button></div>
+          <InfoLine icon={Phone} title="Atendimento" description={`${CAMPUS_CONFIG.sources.libraryEmail} · (21) 2681-4631 / 2681-4633`} />
+          <div className="mt-2 flex flex-wrap gap-2"><Button asChild><a href={PERGAMUM_LOGIN} target="_blank" rel="noreferrer">Entrar no Pergamum <ExternalLink /></a></Button><Button asChild variant="outline"><a href={CAMPUS_CONFIG.sources.libraryGuidelinesUrl} target="_blank" rel="noreferrer">Orientações oficiais</a></Button></div>
         </CardContent>
       </Card>
     </TabsContent>
@@ -270,7 +271,7 @@ function RestaurantCard({ data }: { data?: CampusData }) {
 
   return <Card className="rounded-3xl">
     <CardHeader>
-      <div className="flex items-start justify-between gap-3"><div><CardTitle className="flex items-center gap-2 text-xl"><Utensils className="text-primary" />Restaurante Universitário</CardTitle><CardDescription>{moment.current ? `${moment.current.item.meal} sendo servido agora` : moment.next ? `Próxima refeição: ${moment.next.item.meal}` : "Cardápio, horários e valores do campus Seropédica"}</CardDescription></div><Badge className="bg-emerald-500/12 text-emerald-800 dark:text-emerald-300">RU</Badge></div>
+      <div className="flex items-start justify-between gap-3"><div><CardTitle className="flex items-center gap-2 text-xl"><Utensils className="text-primary" />Restaurante Universitário</CardTitle><CardDescription>{moment.current ? `${moment.current.item.meal} sendo servido agora` : moment.next ? `Próxima refeição: ${moment.next.item.meal}` : "Cardápio, horários e valores do restaurante do campus"}</CardDescription></div><Badge className="bg-emerald-500/12 text-emerald-800 dark:text-emerald-300">RU</Badge></div>
     </CardHeader>
     <CardContent>
       <div className="grid gap-2 sm:grid-cols-3">{data?.restaurant.hours.map((item) => {
@@ -284,8 +285,8 @@ function RestaurantCard({ data }: { data?: CampusData }) {
       <div className="mt-4 rounded-2xl border border-dashed p-4">
         <div className="flex items-center gap-2"><Camera className="size-4 text-primary" /><p className="font-medium">{publication ? "Última publicação sobre o cardápio" : "Cardápio semanal no Instagram"}</p></div>
         {publication && <><p className="mt-2 text-sm font-medium">{publication.title}</p><p className="mt-1 line-clamp-3 text-sm leading-6 text-muted-foreground">{publication.summary}</p>{publication.vegetarian && <p className="mt-2 text-sm"><Check className="mr-1 inline size-4 text-emerald-600" />Opção vegetariana/vegana: {publication.vegetarian}</p>}<div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs text-muted-foreground">Publicado em {formatDate(publication.publishedAt)}</span><Button asChild size="sm" variant="outline"><a href={publication.url} target="_blank" rel="noreferrer">Ver publicação <ExternalLink /></a></Button></div></>}
-        {!publication && <p className="mt-2 text-sm leading-6 text-muted-foreground">O RU publica o cardápio no perfil oficial @ru.ufrrj. Abra o perfil para consultar a publicação ou o story mais recente.</p>}
-        <Button asChild className="mt-3 w-full sm:w-auto"><a href={data?.restaurant.instagramProfile || "https://www.instagram.com/ru.ufrrj/"} target="_blank" rel="noreferrer"><Camera />Ver cardápio no @ru.ufrrj <ExternalLink /></a></Button>
+        {!publication && <p className="mt-2 text-sm leading-6 text-muted-foreground">O restaurante publica o cardápio em seu perfil institucional. Abra o perfil para consultar a publicação ou o story mais recente.</p>}
+        <Button asChild className="mt-3 w-full sm:w-auto"><a href={data?.restaurant.instagramProfile || CAMPUS_CONFIG.sources.restaurantInstagramUrl} target="_blank" rel="noreferrer"><Camera />Ver cardápio no perfil institucional <ExternalLink /></a></Button>
       </div>
       {data?.restaurant.officialPage && <Button asChild variant="ghost" className="mt-2 px-0 text-primary"><a href={data.restaurant.officialPage} target="_blank" rel="noreferrer"><Coffee />Horários, valores e regras oficiais <ArrowUpRight /></a></Button>}
     </CardContent>
@@ -318,7 +319,7 @@ function Alerts({ alerts, updatedAt, onRefresh, loading }: { alerts: CampusAlert
         </a>;
       })}
     </div>
-    {!alerts.length && <Empty title="Nenhum alerta localizado" description="Não encontramos um comunicado recente nas publicações consultadas da UFRRJ. Isso não substitui os canais oficiais em situações emergenciais." icon={AlertTriangle} />}
+    {!alerts.length && <Empty title="Nenhum alerta localizado" description="Não encontramos um comunicado recente nas publicações consultadas da instituição. Isso não substitui os canais oficiais em situações emergenciais." icon={AlertTriangle} />}
     {updatedAt && <p className="mt-3 text-xs text-muted-foreground">Consulta ao portal oficial realizada em {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(updatedAt))}.</p>}
   </section>;
 }

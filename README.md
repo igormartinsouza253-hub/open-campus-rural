@@ -2,10 +2,28 @@
 
 # Campus Rural
 
-Campus Rural é uma aplicação web progressiva (PWA) para organização acadêmica pessoal. Permite que estudantes cadastrem e acompanhem manualmente disciplinas, horários, avaliações, notas, eventos, materiais e anotações, com recursos de consulta do campus e avisos públicos.
+Campus Rural é uma aplicação web progressiva (PWA) de organização acadêmica pessoal, projetada para estudantes de qualquer universidade. Permite cadastrar e acompanhar disciplinas, horários, avaliações, notas, eventos, materiais e anotações, com recursos de consulta do campus configurável e avisos públicos.
 
 > [!IMPORTANT]
-> **Projeto independente e não oficial.** Campus Rural não é afiliado, mantido, endossado ou oficialmente associado à Universidade Federal Rural do Rio de Janeiro (UFRRJ), ao SIGAA ou a qualquer órgão institucional. Não é um cliente oficial nem uma integração com o SIGAA. Marcas e conteúdos institucionais pertencem aos respectivos titulares.
+> **Projeto independente e não oficial.** Campus Rural não é afiliado, mantido, endossado ou oficialmente associado a nenhuma universidade, sistema acadêmico ou órgão institucional. Não é um cliente oficial nem representa os sistemas institucionais de qualquer instituição. Marcas e conteúdos institucionais pertencem aos respectivos titulares.
+
+## Configurando para o seu campus
+
+O mapa usa Leaflet e OpenStreetMap, sem chave de API. Para adaptar a aplicação a outra universidade, edite somente `src/lib/campus-config.ts`: informe `institutionName`, `campusName`, `center` (latitude/longitude), `initialZoom` e os itens de `places` (nome, categoria, coordenadas e descrição opcional). O arquivo contém um conjunto de demonstração comentado; substitua os dados de exemplo pelos do seu campus. Para habilitar integrações institucionais (portal, calendário, biblioteca e contatos), ajuste também os endereços e contatos no objeto `sources` do mesmo arquivo. Os componentes leem a configuração automaticamente.
+
+Exemplo mínimo:
+
+```ts
+export const CAMPUS_CONFIG = {
+  institutionName: "Universidade Exemplo",
+  campusName: "Campus Central",
+  center: { latitude: -23.55, longitude: -46.63 },
+  initialZoom: 15,
+  places: [
+    { id: "biblioteca", name: "Biblioteca", category: "Serviços", latitude: -23.551, longitude: -46.631, description: "Biblioteca central" },
+  ],
+};
+```
 
 ## Funcionalidades
 
@@ -115,10 +133,10 @@ Não há seed automático: a aplicação exige uma identidade Clerk válida e cr
 - [Contribuir](CONTRIBUTING.md)
 - [Créditos e situação das imagens](docs/ASSET-ATTRIBUTION.md)
 
-Antes de operar uma instância pública, o controlador deve revisar os textos jurídicos e manter o canal de contato atualizado. As ilustrações SVG originais são cobertas pela licença MIT; o mapa institucional do campus tem atribuição registrada, mas sua licença de redistribuição ainda precisa ser confirmada. Consulte [ASSET-ATTRIBUTION.md](docs/ASSET-ATTRIBUTION.md).
+Antes de operar uma instância pública, o controlador deve revisar os textos jurídicos e manter o canal de contato atualizado. As ilustrações SVG originais são cobertas pela licença MIT; os dados do mapa são do OpenStreetMap, sob ODbL, com atribuição visível na interface. Consulte [ASSET-ATTRIBUTION.md](docs/ASSET-ATTRIBUTION.md).
 
 ## Licença
 
-O código e as ilustrações originais são distribuídos sob a licença MIT. O mapa institucional do campus é um recurso de terceiro, com atribuição e situação de autorização descritas em [ASSET-ATTRIBUTION.md](docs/ASSET-ATTRIBUTION.md); ele não é automaticamente relicenciado pela MIT. Consulte [LICENSE](LICENSE).
+O código e as ilustrações originais são distribuídos sob a licença MIT. Os dados cartográficos do OpenStreetMap permanecem sob ODbL e não são relicenciados pela MIT. Consulte [ASSET-ATTRIBUTION.md](docs/ASSET-ATTRIBUTION.md) e [LICENSE](LICENSE).
 
 [executed on device: MartinsDELL (d6490981-3b9b-4fce-bc03-d0ef26446957)]

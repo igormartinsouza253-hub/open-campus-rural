@@ -1,9 +1,10 @@
 import "server-only";
+import { CAMPUS_CONFIG } from "@/lib/campus-config";
 
 import * as cheerio from "cheerio";
 import type { AcademicNotice, NoticeCategory } from "@/lib/academic-types";
 
-const PORTAL_POSTS_URL = "https://portal.ufrrj.br/wp-json/wp/v2/posts?per_page=15&_embed";
+const PORTAL_POSTS_URL = `${CAMPUS_CONFIG.sources.portalPostsUrl}?per_page=15&_embed`;
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
 type WpEmbeddedMedia = { source_url?: string };
@@ -52,7 +53,7 @@ export async function getPortalNotices(): Promise<AcademicNotice[]> {
         summary: summary || title,
         publishedAt: post.date_gmt ? `${post.date_gmt}Z` : (post.date || new Date().toISOString()),
         source: "university",
-        sourceLabel: "Portal UFRRJ",
+        sourceLabel: CAMPUS_CONFIG.institutionName,
         category: classifyPortalNotice(title, summary),
         link: post.link,
         imageUrl,

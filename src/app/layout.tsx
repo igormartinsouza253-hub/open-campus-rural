@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     default: "Campus Rural",
     template: "%s · Campus Rural",
   },
-  description: "Sua vida acadêmica na UFRRJ, organizada em um só lugar.",
+  description: "Sua vida acadêmica, em qualquer universidade, organizada em um só lugar.",
   applicationName: "Campus Rural",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" }],

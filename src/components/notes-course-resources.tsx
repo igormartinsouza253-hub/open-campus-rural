@@ -8,7 +8,7 @@ import type { AcademicCourse, CourseMaterial } from "@/lib/academic-types";
 
 const NotesPdfReader = dynamic(() => import("@/components/notes-pdf-reader"), { ssr: false });
 
-function materialSource(material: CourseMaterial) { return material.url?.startsWith("https://sigaa.ufrrj.br") ? `/api/sigaa/material?url=${encodeURIComponent(material.url)}` : material.url; }
+function materialSource(material: CourseMaterial) { return material.url; }
 function isPdf(material: CourseMaterial) { return material.mimeType === "application/pdf" || /\.pdf(?:$|[?#])/i.test(material.url || "") || /\bpdf\b/i.test(`${material.title} ${material.description || ""}`); }
 
 export function NotesCourseResources({ course, linkedIds, onToggleMaterial }: { course?: AcademicCourse; linkedIds: string[]; onToggleMaterial: (id: string) => void }) {

@@ -1,4 +1,5 @@
 import "server-only";
+import { CAMPUS_CONFIG } from "@/lib/campus-config";
 
 import * as cheerio from "cheerio";
 import { extractText } from "unpdf";
@@ -9,9 +10,9 @@ import type {
   WorkloadCategory,
 } from "@/lib/academic-types";
 
-const CALENDAR_URL = "https://sigaa.ufrrj.br/sigaa/public/curso/calendario.jsf?id=450616&lc=pt_BR";
-const CURRICULUM_URL = "https://sigaa.ufrrj.br/sigaa/public/curso/curriculo.jsf?id=450616&lc=pt_BR";
-const ACADEMIC_CALENDAR_INDEX = "https://portal.ufrrj.br/institucional/calendario/";
+const CALENDAR_URL = CAMPUS_CONFIG.sources.calendarUrl;
+const CURRICULUM_URL = CAMPUS_CONFIG.sources.curriculumUrl;
+const ACADEMIC_CALENDAR_INDEX = CAMPUS_CONFIG.sources.academicCalendarIndexUrl;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 const CURRICULUM_PREREQUISITES: Record<string, string[]> = {
@@ -42,12 +43,12 @@ function eventCategory(title: string, kind: AcademicEvent["kind"] = "calendar"):
 
 function eventDescription(title: string, category: AcademicEventCategory) {
   const descriptions: Record<AcademicEventCategory, string> = {
-    enrollment: "Janela oficial da UFRRJ para solicitar ou ajustar disciplinas.",
-    academic: "Marco do calendário letivo oficial da UFRRJ.",
+    enrollment: "Janela oficial da instituição para solicitar ou ajustar disciplinas.",
+    academic: "Marco do calendário letivo oficial da instituição.",
     deadline: "Prazo acadêmico importante. Recomenda-se concluir a solicitação antes da data final.",
     holiday: "Data sem expediente ou com funcionamento acadêmico alterado, conforme o calendário oficial.",
     exam: "Período reservado para avaliações ou lançamento dos resultados acadêmicos.",
-    recess: "Período de recesso ou atividade institucional especial previsto pela UFRRJ.",
+    recess: "Período de recesso ou atividade institucional especial previsto pela instituição.",
     activity: "Atividade acadêmica registrada.",
     assignment: "Trabalho registrado no planejamento da disciplina.",
   };
@@ -78,7 +79,7 @@ async function getCourseCalendar(): Promise<AcademicEvent[]> {
     const key = `${startDate}|${dates[1] || startDate}|${title}`;
     if (!title || seen.has(key)) return;
     seen.add(key);
-    events.push(academicEvent({ startDate, endDate: dates[1] || startDate, title, source: "Calendário UFRRJ", kind: "calendar" }));
+    events.push(academicEvent({ startDate, endDate: dates[1] || startDate, title, source: `Calendário ${CAMPUS_CONFIG.institutionName}`, kind: "calendar" }));
   });
   return events;
 }
@@ -115,13 +116,13 @@ async function getDetailedAcademicCalendar(): Promise<AcademicEvent[]> {
       const fullRange = line.match(/^(\d{2})\/(\d{2})\s+a\s+(\d{2})\/(\d{2})\s*[–—-]\s*(.+)$/i);
       const shortRange = line.match(/^(\d{2})\s+a\s+(\d{2})\/(\d{2})\s*[–—-]\s*(.+)$/i);
       if (fullRange) {
-        lastEvent = academicEvent({ startDate: dateString(Number(fullRange[1]), Number(fullRange[2]), year), endDate: dateString(Number(fullRange[3]), Number(fullRange[4]), year), title: clean(fullRange[5]), source: "Calendário Acadêmico UFRRJ", kind: "calendar" });
+        lastEvent = academicEvent({ startDate: dateString(Number(fullRange[1]), Number(fullRange[2]), year), endDate: dateString(Number(fullRange[3]), Number(fullRange[4]), year), title: clean(fullRange[5]), source: `Calendário Acadêmico ${CAMPUS_CONFIG.institutionName}`, kind: "calendar" });
         events.push(lastEvent);
       } else if (shortRange) {
-        lastEvent = academicEvent({ startDate: dateString(Number(shortRange[1]), month, year), endDate: dateString(Number(shortRange[2]), Number(shortRange[3]), year), title: clean(shortRange[4]), source: "Calendário Acadêmico UFRRJ", kind: "calendar" });
+        lastEvent = academicEvent({ startDate: dateString(Number(shortRange[1]), month, year), endDate: dateString(Number(shortRange[2]), Number(shortRange[3]), year), title: clean(shortRange[4]), source: `Calendário Acadêmico ${CAMPUS_CONFIG.institutionName}`, kind: "calendar" });
         events.push(lastEvent);
       } else if (single) {
-        lastEvent = academicEvent({ startDate: dateString(Number(single[1]), month, year), endDate: dateString(Number(single[1]), month, year), title: clean(single[2]), source: "Calendário Acadêmico UFRRJ", kind: "calendar" });
+        lastEvent = academicEvent({ startDate: dateString(Number(single[1]), month, year), endDate: dateString(Number(single[1]), month, year), title: clean(single[2]), source: `Calendário Acadêmico ${CAMPUS_CONFIG.institutionName}`, kind: "calendar" });
         events.push(lastEvent);
       } else if (lastEvent && !/^●/.test(line)) {
         lastEvent.title = clean(`${lastEvent.title} ${line}`);

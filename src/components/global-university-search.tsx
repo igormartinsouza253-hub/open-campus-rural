@@ -118,7 +118,7 @@ export function GlobalUniversitySearch({ initialQuery = "" }: { initialQuery?: s
       <div className="absolute -right-24 -top-24 size-72 rounded-full bg-primary/10 blur-3xl" />
       <div className="relative">
         <p className="flex items-center gap-2 text-sm font-medium text-primary"><Sparkles className="size-4" />Busca Rural</p>
-        <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">O que você quer saber sobre a UFRRJ?</h1>
+        <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">O que você quer saber sobre sua universidade?</h1>
         <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">Pesquise suas disciplinas, notas do Notes Campus, prazos, serviços e páginas oficiais da universidade.</p>
         <form onSubmit={submit} className="mt-6 flex rounded-2xl border bg-background p-1.5 shadow-lg shadow-black/5 focus-within:border-primary/50">
           <Search className="ml-3 mt-2.5 size-5 shrink-0 text-muted-foreground" />
@@ -127,7 +127,7 @@ export function GlobalUniversitySearch({ initialQuery = "" }: { initialQuery?: s
             onChange={(event) => setQuery(event.target.value)}
             className="h-10 flex-1 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
             placeholder="Pergunte ou pesquise por disciplina, professor, setor…"
-            aria-label="Pesquisar na UFRRJ"
+            aria-label="Pesquisar na universidade"
           />
           <Button type="submit" className="h-10 rounded-xl px-4" disabled={loading || query.trim().length < 2}>
             {loading ? <LoaderCircle className="animate-spin" /> : <Search />}<span className="hidden sm:inline">Pesquisar</span>
@@ -177,7 +177,7 @@ export function GlobalUniversitySearch({ initialQuery = "" }: { initialQuery?: s
             <TabsTrigger value="web">Sites oficiais ({data.groups.web})</TabsTrigger>
           </TabsList>
         </Tabs>
-        <p className="text-xs text-muted-foreground">{data.searchedPublicWeb ? "Pesquisa pública limitada a páginas oficiais da UFRRJ." : "Consulta pessoal: a pergunta não foi enviada à pesquisa pública."}</p>
+        <p className="text-xs text-muted-foreground">{data.searchedPublicWeb ? "Pesquisa pública em fontes institucionais configuradas." : "Consulta pessoal: a pergunta não foi enviada à pesquisa pública."}</p>
       </div>
 
       <div className="mt-4 grid gap-3">
@@ -189,8 +189,8 @@ export function GlobalUniversitySearch({ initialQuery = "" }: { initialQuery?: s
 
     {!data && !loading && <section className="mt-7 grid gap-3 md:grid-cols-3">
       <SourceSummary icon={GraduationCap} title="Sua vida acadêmica" description="Disciplinas, professores, horários e calendário cadastrados." />
-      <SourceSummary icon={Building2} title="Serviços da UFRRJ" description="RU, biblioteca, assistência, contatos, mapas e calendário acadêmico." />
-      <SourceSummary icon={Search} title="Sites oficiais" description="Pesquisa complementar restrita aos portais e subdomínios oficiais ufrrj.br." />
+      <SourceSummary icon={Building2} title="Serviços do campus" description="RU, biblioteca, assistência, contatos, mapas e calendário acadêmico." />
+      <SourceSummary icon={Search} title="Sites oficiais" description="Pesquisa complementar em fontes públicas institucionais." />
     </section>}
   </div>;
 }

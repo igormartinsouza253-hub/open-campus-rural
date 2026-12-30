@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { CAMPUS_CONFIG } from "./src/lib/campus-config";
+
+const institutionPortalOrigin = new URL(CAMPUS_CONFIG.sources.portalBaseUrl).origin;
+const academicPortalOrigin = new URL(CAMPUS_CONFIG.sources.academicPortalBaseUrl).origin;
 
 const APP_CSP = [
   "default-src 'self'",
@@ -6,7 +10,7 @@ const APP_CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://portal.ufrrj.br https://sigaa.ufrrj.br https://graph.microsoft.com https://login.microsoftonline.com https://*.tile.openstreetmap.org",
+  `connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com ${institutionPortalOrigin} ${academicPortalOrigin} https://graph.microsoft.com https://login.microsoftonline.com https://tile.openstreetmap.org`,
   "frame-src 'self' https://www.openstreetmap.org https://*.clerk.accounts.dev https://*.clerk.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -30,7 +34,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
+          { key: "Permissions-Policy", value: "camera=(), geolocation=(self), microphone=(self)" },
           { key: "Content-Security-Policy", value: APP_CSP },
         ],
       },

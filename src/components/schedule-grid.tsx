@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Clock3, ExternalLink, MapPin, UserRound } from "lucide-react";
 import type { ScheduleMeeting } from "@/lib/academic-types";
-import { googleMapsCampusLocationUrl } from "@/lib/campus-locations";
+import { campusLocationUrl } from "@/lib/campus-locations";
 import { courseTitle } from "@/lib/schedule";
 import { courseColor } from "@/lib/course-colors";
 import { cn } from "@/lib/utils";
@@ -128,7 +128,7 @@ export function ScheduleGrid({ entries, empty = "Nenhum horário foi encontrado 
               {selectedBlock.entry.professor && <div className="flex gap-3 rounded-2xl bg-muted/55 p-4"><UserRound className="mt-0.5 size-5 shrink-0 text-primary" /><div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Docente</p><p className="mt-1 font-semibold leading-6">{selectedBlock.entry.professor}</p></div></div>}
               {selectedBlock.entry.hours && <div className="rounded-2xl bg-muted/55 p-4"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Carga horária</p><p className="mt-1 font-semibold">{selectedBlock.entry.hours} horas</p></div>}
             </div>
-            {selectedBlock.meeting.location ? <Button asChild className="w-full"><a href={googleMapsCampusLocationUrl(selectedBlock.meeting.location)} target="_blank" rel="noreferrer"><MapPin />Guiar até a sala<ExternalLink /></a></Button> : <Button disabled className="w-full"><MapPin />Local ainda não informado</Button>}
+            {selectedBlock.meeting.location ? <Button asChild className="w-full"><a href={campusLocationUrl(selectedBlock.meeting.location)} target="_blank" rel="noreferrer"><MapPin />Guiar até a sala<ExternalLink /></a></Button> : <Button disabled className="w-full"><MapPin />Local ainda não informado</Button>}
           </>}
         </DialogContent>
       </Dialog>

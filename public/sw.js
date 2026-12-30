@@ -1,4 +1,4 @@
-const VERSION = "v14";
+const VERSION = "v15";
 const PAGE_CACHE = `campus-rural-pages-${VERSION}`;
 const ASSET_CACHE = `campus-rural-assets-${VERSION}`;
 const NOTES_DATA_CACHE = `campus-rural-notes-data-${VERSION}`;
@@ -23,7 +23,6 @@ const PUBLIC_ASSETS = [
   "/icon-512.png",
   "/icon-192.svg",
   "/icon-512.svg",
-  "/campus/mapa-campus-seropedica-oficial-2025.png",
 ];
 
 function pageKey(value) {

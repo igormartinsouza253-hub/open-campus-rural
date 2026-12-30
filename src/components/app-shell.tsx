@@ -42,7 +42,7 @@ const areaNavigation = {
   },
   universidade: {
     title: "Universidade",
-    description: "Serviços e espaços da UFRRJ",
+    description: "Serviços e espaços do campus",
     items: [
       { href: "/app/busca", label: "Busca Rural", icon: Search },
       { href: "/app/campus", label: "Campus", icon: MapPinned },
@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
         </section>}
-        <div className="mt-auto border-t px-3 pt-4"><p className="text-[11px] leading-5 text-muted-foreground">Campus Rural · UFRRJ</p></div>
+        <div className="mt-auto border-t px-3 pt-4"><p className="text-[11px] leading-5 text-muted-foreground">Campus Rural</p></div>
       </div>
     </aside>}
 

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Campus Rural",
     short_name: "Campus Rural",
-    description: "Sua vida acadêmica na UFRRJ, organizada em um só lugar.",
+    description: "Sua vida acadêmica, em qualquer universidade, organizada em um só lugar.",
     start_url: "/app",
     scope: "/",
     display: "standalone",

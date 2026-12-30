@@ -36,7 +36,7 @@ export default function CalendarPage() {
 
   return <div className="lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden">
     <header className="mb-4 flex shrink-0 items-end justify-between gap-4">
-      <div><p className="mb-1 text-sm font-semibold text-primary">Agenda acadêmica</p><h1 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Calendário</h1><p className="mt-1 text-sm text-muted-foreground">Datas da UFRRJ, planejamento das turmas e seus eventos em uma única visão.</p></div>
+      <div><p className="mb-1 text-sm font-semibold text-primary">Agenda acadêmica</p><h1 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Calendário</h1><p className="mt-1 text-sm text-muted-foreground">Datas acadêmicas, planejamento das turmas e seus eventos em uma única visão.</p></div>
       <Badge variant="outline" className="hidden gap-2 sm:inline-flex"><CalendarDays className="size-4" />{events.length} eventos</Badge>
     </header>
     {loading ? <LoadingGrid /> : <CalendarView events={events} courses={courses} />}

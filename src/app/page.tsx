@@ -24,7 +24,7 @@ export default function Home() {
       <section className="grid flex-1 items-center gap-12 py-20 lg:grid-cols-[1.1fr_.9fr] lg:py-28">
         <div>
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-sm">
-            <Sparkles className="size-4 text-primary" /> Organizador acadêmico para a UFRRJ
+            <Sparkles className="size-4 text-primary" /> Organizador acadêmico para qualquer universidade
           </div>
           <h1 className="max-w-3xl text-5xl font-semibold tracking-[-0.055em] sm:text-6xl lg:text-7xl">
             Sua vida acadêmica, organizada em um só lugar.
@@ -50,7 +50,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="pb-3 text-sm text-muted-foreground">Projeto open-source e não oficial, sem vínculo com a UFRRJ ou o SIGAA. Seus dados permanecem sob seu controle.</footer>
+      <footer className="pb-3 text-sm text-muted-foreground">Projeto open-source e não oficial, sem vínculo com universidades ou sistemas acadêmicos. Seus dados permanecem sob seu controle.</footer>
     </main>
   );
 }

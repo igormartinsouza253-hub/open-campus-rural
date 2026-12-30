@@ -27,7 +27,7 @@ const NotesPdfReader = dynamic(() => import("@/components/notes-pdf-reader"), {
   loading: () => <div className="material-loading"><LoaderCircle className="animate-spin"/>Preparando leitor de PDF…</div>,
 });
 
-function sigaaSource(material: CourseMaterial) { return material.url?.startsWith("https://sigaa.ufrrj.br") ? `/api/sigaa/material?url=${encodeURIComponent(material.url)}` : material.url || ""; }
+function sigaaSource(material: CourseMaterial) { return material.url || ""; }
 function formatBytes(value: number) { if (value < 1024) return `${value} B`; if (value < 1024 ** 2) return `${(value / 1024).toFixed(1)} KB`; return `${(value / 1024 ** 2).toFixed(1)} MB`; }
 function formatMaterialDate(value?: string | null) { return value ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value)) : "Data não informada"; }
 function kindLabel(kind: NotebookMaterialKind) { return ({ pdf: "PDF", document: "Documento", slides: "Apresentação", spreadsheet: "Planilha", image: "Imagem", audio: "Áudio", video: "Vídeo", text: "Texto", other: "Arquivo" })[kind]; }

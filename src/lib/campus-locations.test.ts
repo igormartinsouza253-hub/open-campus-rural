@@ -1,14 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { campusPlacePhoto, compactCampusClassroomLabel } from "./campus-locations.ts";
+import { CAMPUS_CONFIG } from "./campus-config.ts";
+import { campusPlacePhoto, compactCampusClassroomLabel, resolveCampusPlace } from "./campus-locations.ts";
 
-test("não usa a ilustração do P1 como imagem genérica de outros prédios", () => {
+test("configuração define instituição, campus, centro, zoom e locais", () => {
+  assert.ok(CAMPUS_CONFIG.institutionName.length > 0);
+  assert.ok(CAMPUS_CONFIG.campusName.length > 0);
+  assert.ok(CAMPUS_CONFIG.center.latitude >= -90 && CAMPUS_CONFIG.center.latitude <= 90);
+  assert.ok(CAMPUS_CONFIG.center.longitude >= -180 && CAMPUS_CONFIG.center.longitude <= 180);
+  assert.ok(CAMPUS_CONFIG.initialZoom > 0);
+  assert.ok(CAMPUS_CONFIG.places.length > 0);
+});
+
+test("resolve locais e ilustrações somente a partir da configuração", () => {
+  assert.equal(resolveCampusPlace("Pavilhão de Aulas Teóricas")?.id, "pat");
   assert.equal(campusPlacePhoto("pap"), undefined);
   assert.equal(campusPlacePhoto("local-desconhecido"), undefined);
   assert.equal(campusPlacePhoto("pavilhao-central")?.label, "Pavilhão Central (P1)");
-});
-
-test("associa ilustrações conceituais aos prédios identificados", () => {
   assert.equal(campusPlacePhoto("pitagoras")?.src, "/campus/pitagoras-ilustracao.svg");
   assert.equal(campusPlacePhoto("ice")?.src, "/campus/ice-ilustracao.svg");
   assert.equal(campusPlacePhoto("instituto-educacao")?.src, "/campus/instituto-educacao-ilustracao.svg");

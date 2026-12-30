@@ -1,4 +1,5 @@
 import "server-only";
+import { CAMPUS_CONFIG } from "@/lib/campus-config";
 
 import * as cheerio from "cheerio";
 import type { AcademicSnapshot, ScheduleMeeting } from "@/lib/academic-types";
@@ -19,11 +20,11 @@ type NotesWorkspace = { notebooks?: unknown[] };
 type SearchOptions = { quick?: boolean; notesWorkspace?: NotesWorkspace | null };
 type WordpressPost = { id: number; link: string; title: { rendered: string }; excerpt: { rendered: string } };
 
-const OFFICIAL_HOST = /(^|\.)ufrrj\.br$/i;
+const OFFICIAL_HOST = new RegExp("(^|\\.)" + CAMPUS_CONFIG.sources.institutionDomain.replaceAll(".", "\\.") + "$", "i");
 const STOP_WORDS = new Set([
   "a", "ao", "aos", "as", "da", "das", "de", "do", "dos", "e", "em", "eu", "me", "o", "os", "para", "por",
   "que", "qual", "quais", "quem", "como", "onde", "quando", "meu", "meus", "minha", "minhas", "um", "uma",
-  "tem", "tenho", "esta", "estao", "seria", "sobre", "universidade", "faculdade", "ufrrj", "foi", "sao",
+  "tem", "tenho", "esta", "estao", "seria", "sobre", "universidade", "faculdade", "foi", "sao",
 ]);
 const INTENT_WORDS = new Set([
   "professor", "professora", "docente", "ministra", "leciona", "horario", "hora", "dia", "local", "sala",
@@ -54,7 +55,7 @@ const intentLabels: Record<SearchIntent, string> = {
   location: "localização",
   service: "serviço da universidade",
   curriculum: "disciplina ou estrutura curricular",
-  general: "pesquisa geral na UFRRJ",
+  general: `pesquisa geral em ${CAMPUS_CONFIG.institutionName}`,
 };
 
 const directory: SearchCandidate[] = [
@@ -63,16 +64,16 @@ const directory: SearchCandidate[] = [
   { id: "page-grade", kind: "service", title: "Grade de horários", summary: "Aulas, horários e locais da semana.", source: "Campus Rural", href: "/app/academico/grade", searchable: "grade horário horarios aula semana sala local calendário semanal" },
   { id: "page-classes", kind: "service", title: "Minhas turmas", summary: "Materiais, atividades, notas e avisos das disciplinas.", source: "Campus Rural", href: "/app/academico/turmas", searchable: "turmas disciplinas matérias materiais atividades professor notas" },
   { id: "page-progress", kind: "service", title: "Meu curso", summary: "Currículo, integralização, histórico e horas complementares.", source: "Campus Rural", href: "/app/academico/progresso", searchable: "meu curso progresso currículo integralização histórico horas complementares formação" },
-  { id: "page-notices", kind: "service", title: "Avisos e notícias", summary: "Comunicados da coordenação e do portal da UFRRJ.", source: "Campus Rural", href: "/app/avisos", searchable: "avisos notícias comunicados coordenação portal ufrrj" },
+  { id: "page-notices", kind: "service", title: "Avisos e notícias", summary: "Comunicados da coordenação e do portal institucional.", source: "Campus Rural", href: "/app/avisos", searchable: "avisos notícias comunicados coordenação portal institucional" },
   { id: "page-notes", kind: "service", title: "Notes Campus", summary: "Cadernos, módulos, anotações e materiais de estudo.", source: "Campus Rural", href: "/app/notas", searchable: "notes notas cadernos anotações módulos estudo materiais resumo" },
   { id: "page-search", kind: "service", title: "Busca Rural", summary: "Pesquisa completa em conteúdos da universidade.", source: "Campus Rural", href: "/app/busca", searchable: "busca pesquisa procurar encontrar universidade" },
-  { id: "service-ru", kind: "service", title: "Restaurante Universitário — Seropédica", summary: "Horários, valores, cardápio e regras do RU.", source: "Campus Rural", href: "/app/campus", searchable: "ru bandejão restaurante alimentação cardápio vegetariano café almoço jantar horário preço" },
+  { id: "service-ru", kind: "service", title: "Restaurante Universitário", summary: "Horários, valores, cardápio e regras do RU.", source: "Campus Rural", href: "/app/campus", searchable: "ru bandejão restaurante alimentação cardápio vegetariano café almoço jantar horário preço" },
   { id: "service-library", kind: "service", title: "Biblioteca Central", summary: "Empréstimos, renovação, reservas, acervo e contatos.", source: "Campus Rural", href: "/app/campus", searchable: "biblioteca livros pergamum empréstimo renovação reserva acervo localização onde fica" },
   { id: "service-map", kind: "service", title: "Mapa do campus", summary: "Prédios, salas de referência, institutos, laboratórios e setores.", source: "Campus Rural", href: "/app/campus", searchable: "mapa onde fica prédio sala laboratório instituto ice p1 pat pitágoras endereço localização" },
   { id: "service-support", kind: "service", title: "Assistência estudantil e saúde", summary: "Auxílios, permanência, moradia, saúde e apoio psicológico.", source: "Campus Rural", href: "/app/campus", searchable: "auxílio bolsa assistência proaes saúde médico psicólogo postinho sepsi alojamento moradia" },
   { id: "service-calendar", kind: "service", title: "Calendário acadêmico", summary: "Eventos, prazos, feriados e atividades acadêmicas.", source: "Campus Rural", href: "/app/calendario", searchable: "agenda calendário prazo feriado recesso período letivo evento começa termina" },
   { id: "service-coordination", kind: "service", title: "Coordenação de curso e atendimento", summary: "Guia de contatos das coordenações de graduação e institutos.", source: "Campus Rural", href: "/app/campus", searchable: "coordenação coordenador curso instituto contato email telefone atendimento secretaria" },
-  { id: "service-portal", kind: "service", title: "Portal institucional da UFRRJ", summary: "Editais, calendários oficiais, notícias e serviços públicos da universidade.", source: "Portal UFRRJ", href: "https://portal.ufrrj.br/", external: true, searchable: "portal ufrrj institucional edital curso docente extensão pesquisa pós graduação" },
+  { id: "service-portal", kind: "service", title: `Portal institucional de ${CAMPUS_CONFIG.institutionName}`, summary: "Editais, calendários oficiais, notícias e serviços públicos da universidade.", source: CAMPUS_CONFIG.institutionName, href: CAMPUS_CONFIG.sources.portalBaseUrl, external: true, searchable: "portal institucional edital curso docente extensão pesquisa pós graduação" },
 ];
 
 function normalize(value: string) {
@@ -232,14 +233,14 @@ function stripHtml(value: string) {
 
 async function portalSearch(query: string): Promise<SearchCandidate[]> {
   const params = new URLSearchParams({ search: query, per_page: "12", _fields: "id,link,title,excerpt" });
-  const response = await fetch(`https://portal.ufrrj.br/wp-json/wp/v2/posts?${params}`, { next: { revalidate: 60 * 15 }, signal: AbortSignal.timeout(12_000) });
+  const response = await fetch(`${CAMPUS_CONFIG.sources.portalPostsUrl}?${params}`, { next: { revalidate: 60 * 15 }, signal: AbortSignal.timeout(12_000) });
   if (!response.ok) return [];
   const posts = await response.json() as WordpressPost[];
-  return posts.map((post) => ({ id: `portal-${post.id}`, kind: "web", title: stripHtml(post.title.rendered), summary: stripHtml(post.excerpt.rendered).replace(/…\s*leia mais.*$/i, "") || "Publicação oficial da UFRRJ.", source: "Portal UFRRJ", href: post.link, external: true, searchable: `${stripHtml(post.title.rendered)} ${stripHtml(post.excerpt.rendered)}` }));
+  return posts.map((post) => ({ id: `portal-${post.id}`, kind: "web", title: stripHtml(post.title.rendered), summary: stripHtml(post.excerpt.rendered).replace(/…\s*leia mais.*$/i, "") || "Publicação oficial da instituição.", source: CAMPUS_CONFIG.institutionName, href: post.link, external: true, searchable: `${stripHtml(post.title.rendered)} ${stripHtml(post.excerpt.rendered)}` }));
 }
 
 async function officialWebSearch(query: string): Promise<SearchCandidate[]> {
-  const params = new URLSearchParams({ format: "rss", q: `site:ufrrj.br ${query}` });
+  const params = new URLSearchParams({ format: "rss", q: `site:${CAMPUS_CONFIG.sources.institutionDomain} ${query}` });
   const response = await fetch(`https://www.bing.com/search?${params}`, { headers: { "user-agent": "Mozilla/5.0 (compatible; CampusRural/2.0)" }, next: { revalidate: 60 * 15 }, signal: AbortSignal.timeout(12_000) });
   if (!response.ok) return [];
   const $ = cheerio.load(await response.text(), { xml: true });
@@ -248,7 +249,7 @@ async function officialWebSearch(query: string): Promise<SearchCandidate[]> {
     const href = $(item).find("link").text().trim();
     try { if (!OFFICIAL_HOST.test(new URL(href).hostname)) return; } catch { return; }
     const title = $(item).find("title").text().trim();
-    const summary = stripHtml($(item).find("description").text()) || "Página oficial da UFRRJ.";
+    const summary = stripHtml($(item).find("description").text()) || "Página oficial da instituição.";
     results.push({ id: `web-${index}-${Buffer.from(href).toString("base64url").slice(0, 20)}`, kind: "web", title, summary, source: new URL(href).hostname, href, external: true, searchable: `${title} ${summary}` });
   });
   return results;

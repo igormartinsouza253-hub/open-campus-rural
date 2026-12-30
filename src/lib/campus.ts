@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import type { CampusAlert, CampusAlertCategory, CampusData, CampusPublication } from "@/lib/campus-types";
+import { CAMPUS_CONFIG } from "@/lib/campus-config";
 
 type WordpressPost = {
   id: number;
@@ -10,7 +11,7 @@ type WordpressPost = {
   content?: { rendered: string };
 };
 
-const POSTS_URL = "https://portal.ufrrj.br/wp-json/wp/v2/posts";
+const POSTS_URL = CAMPUS_CONFIG.sources.portalPostsUrl;
 const ALERT_MAX_AGE_MS = 14 * 86_400_000;
 const MENU_MAX_AGE_MS = 21 * 86_400_000;
 
@@ -83,9 +84,9 @@ export async function getCampusData(): Promise<CampusData> {
   const results = await Promise.allSettled([
     searchPosts("cardápio", 10),
     searchPosts("restaurante universitário", 15),
-    searchPosts("interrupção campus Seropédica", 20),
-    searchPosts("suspensão campus Seropédica", 20),
-    searchPosts("transporte campus Seropédica", 10),
+    searchPosts(`interrupção ${CAMPUS_CONFIG.campusName}`, 20),
+    searchPosts(`suspensão ${CAMPUS_CONFIG.campusName}`, 20),
+    searchPosts(`transporte ${CAMPUS_CONFIG.campusName}`, 10),
   ]);
   const postMap = new Map<number, WordpressPost>();
   for (const result of results) {
@@ -105,7 +106,7 @@ export async function getCampusData(): Promise<CampusData> {
     .map((post) => ({
       id: `campus-${post.id}`,
       title: post.title,
-      summary: post.summary || "Comunicado oficial publicado pela UFRRJ.",
+      summary: post.summary || "Comunicado oficial publicado pela instituição.",
       publishedAt: post.publishedAt,
       url: post.url,
       category: alertCategory(`${post.title} ${post.summary}`),
@@ -120,14 +121,14 @@ export async function getCampusData(): Promise<CampusData> {
         { meal: "Jantar", weekdays: "17:00–19:00", weekends: "17:00–18:00", price: "R$ 1,45" },
       ],
       latestPublication: menuPost ? menuPublication(menuPost) : undefined,
-      instagramProfile: "https://www.instagram.com/ru.ufrrj/",
-      officialPage: "https://portal.ufrrj.br/pro-reitoria-de-assuntos-estudantis/tiquetes-para-o-ru/",
+      instagramProfile: CAMPUS_CONFIG.sources.restaurantInstagramUrl,
+      officialPage: CAMPUS_CONFIG.sources.restaurantOfficialUrl,
     },
     transport: {
       name: "Fantasminha",
-      description: "O circular percorre os institutos e os principais pontos do campus. O trajeto costuma durar de 20 a 25 minutos e, em alguns horários, se estende ao centro de Seropédica.",
+      description: "O circular percorre os institutos e os principais pontos do campus. O trajeto costuma durar de 20 a 25 minutos e atende os principais pontos do campus.",
       scheduleUrl: "https://drive.google.com/file/d/1Yn8esJcL5ijcv-FGyGyGRHfwTZI6a2KJ/view?usp=drive_link",
-      officialPage: "https://institucional.ufrrj.br/prefeiturauniversitaria/itinerario-circular/",
+      officialPage: CAMPUS_CONFIG.sources.transportOfficialUrl,
       updatedAt: "2025-12-02T12:00:00-03:00",
     },
     alerts,

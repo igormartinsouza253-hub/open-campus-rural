@@ -170,7 +170,7 @@ function AnalysisResult({ analysis }: { analysis: CertificateAnalysis }) {
           ))}
         </ol>
         <Button asChild className="mt-5 w-full sm:w-auto">
-          <a href="https://sigaa.ufrrj.br/sigaa/" target="_blank" rel="noreferrer">
+          <a href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer">
             Abrir SIGAA
             <ArrowUpRight />
           </a>

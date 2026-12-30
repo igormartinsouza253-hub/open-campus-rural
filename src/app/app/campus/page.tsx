@@ -8,7 +8,7 @@ export default async function CampusPage() {
     <PageHeading
       eyebrow="Vida no campus"
       title="Campus"
-      description="Alimentação, transporte, localização e serviços de apoio da UFRRJ em uma central prática."
+      description="Alimentação, transporte, localização e serviços de apoio do campus em uma central prática."
     />
     <CampusHub initialData={data} />
   </div>;

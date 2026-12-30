@@ -105,7 +105,7 @@ const classificationRules: ClassificationRule[] = [
   { document: /\b(coral)\b/, option: /coral/, weight: 155, reason: "O documento comprova participação em coral." },
   { document: /\b(teatro|grupo regional)\b/, option: /grupos de teatro|grupos regionais/, weight: 155, reason: "O documento comprova participação em grupo cultural reconhecido." },
   { document: /\b(esport|competicao|campeonato|atleta)\b/, option: /atividades esportivas|competicoes internas/, weight: 145, reason: "O documento comprova participação em atividade ou competição esportiva." },
-  { document: /\b(representou a ufrrj|evento esportivo oficial)\b/, option: /representacao da ufrrj em eventos esportivos/, weight: 170, reason: "O documento comprova representação oficial da UFRRJ em evento esportivo." },
+  { document: /\b(representou a instituição|evento esportivo oficial)\b/, option: /representacao institucional em eventos esportivos/, weight: 170, reason: "O documento comprova representação institucional em evento esportivo." },
   { document: /\b(programa de extensao|projeto de extensao|acao de extensao)\b/, option: /programas e projetos de extensao/, group: /^extensao$/, weight: 145, reason: "O documento caracteriza participação em programa ou projeto de extensão." },
   { document: /\b(extensionista|ch extensionista|carga horaria extensionista)\b/, option: /programas e projetos de extensao/, group: /extensao com ch-extensionista/, weight: 175, reason: "O documento identifica explicitamente carga horária extensionista." },
   { document: /\b(apresentacao|apresentou)\b.*\b(extensao|extensionista)\b|\b(extensao|extensionista)\b.*\b(apresentacao|apresentou)\b/, option: /apresentacao de trabalho em eventos de extensao/, weight: 165, reason: "O documento indica apresentação de trabalho em evento de extensão." },
@@ -113,7 +113,7 @@ const classificationRules: ClassificationRule[] = [
   { document: /\b(curso|minicurso|capacitacao|treinamento|oficina|workshop|formacao)\b/, option: /cursos de extensao|participacao em oficinas/, group: /^extensao$/, weight: 140, reason: "O documento comprova realização de curso de extensão, capacitação ou oficina." },
 ];
 
-const stopWords = new Set(["para", "como", "pela", "pelo", "entre", "outras", "outros", "participacao", "realizacao", "atividades", "atividade", "ufrrj"]);
+const stopWords = new Set(["para", "como", "pela", "pelo", "entre", "outras", "outros", "participacao", "realizacao", "atividades", "atividade", "instituicao"]);
 
 function classify(text: string, options: ComplementaryActivityOption[]): CertificateAnalysis["category"] {
   const value = normalize(text);
