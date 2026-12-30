@@ -1,0 +1,30 @@
+name: Sugerir funcionalidade
+description: Propor uma melhoria
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema ou necessidade
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solução proposta
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Escopo
+      options:
+        - label: A proposta não depende de integração com SIGAA nem de coleta de dados institucionais.
+          required: true
+        - label: Não inclui dados pessoais ou credenciais.
+          required: true

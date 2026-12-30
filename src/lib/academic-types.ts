@@ -1,0 +1,194 @@
+export type AcademicEventCategory = "enrollment" | "academic" | "deadline" | "holiday" | "exam" | "recess" | "activity" | "assignment";
+export type AcademicEvent = { id?: string; courseId?: string; title: string; description: string; startDate: string; endDate: string; source: string; category: AcademicEventCategory; kind?: "calendar" | "activity"; courseCode?: string; courseName?: string; classCode?: string };
+export type AcademicActivity = {
+  title: string;
+  course: string;
+  dueDate: string;
+  description?: string;
+  status?: string;
+  kind?: "assignment" | "quiz" | "assessment" | "other";
+  courseCode?: string;
+  period?: string;
+};
+export type CourseMaterialKind = "file" | "reference" | "video" | "web" | "other";
+export type CourseMaterial = {
+  id: string;
+  title: string;
+  kind: CourseMaterialKind;
+  description?: string;
+  publishedAt?: string;
+  url?: string;
+  mimeType?: string;
+};
+export type CourseTopic = {
+  id: string;
+  title: string;
+  description?: string;
+  startDate?: string;
+  endDate?: string;
+};
+export type CoursePlan = {
+  source?: "course-plan" | "class-program";
+  syllabus?: string;
+  objectives?: string;
+  content?: string;
+  methodology?: string;
+  assessment?: string;
+  references?: string[];
+};
+export type CourseParticipant = {
+  id: string;
+  name: string;
+  role?: string;
+};
+export type CourseForum = {
+  id: string;
+  title: string;
+  description?: string;
+  author?: string;
+  lastPostAt?: string;
+  replies?: number;
+};
+export type CourseAssessment = { id?: string; label: string; grade?: number; weight?: number; maxGrade?: number; dueDate?: string };
+export type CourseGradeGroup = {
+  label: string;
+  assessments: CourseAssessment[];
+  finalGrade?: number;
+  absences?: number;
+  status: string;
+};
+export type ScheduleMeeting = {
+  id?: string;
+  day: number;
+  dayLabel: string;
+  start: string;
+  end: string;
+  location?: string;
+};
+export type AcademicCourse = {
+  id?: string;
+  code: string;
+  name: string;
+  schedule: string;
+  period: string;
+  status: string;
+  statusLabel?: string;
+  hours?: number;
+  classCode?: string;
+  professor?: string;
+  startDate?: string;
+  endDate?: string;
+  grade?: number;
+  attendancePercent?: number;
+  source?: string;
+  gradeGroups?: CourseGradeGroup[];
+  meetings?: ScheduleMeeting[];
+  plan?: CoursePlan;
+  topics?: CourseTopic[];
+  materials?: CourseMaterial[];
+  participants?: CourseParticipant[];
+  forums?: CourseForum[];
+};
+export type EnrollmentRequest = {
+  code: string;
+  name: string;
+  hours?: number;
+  classCode?: string;
+  professor?: string;
+  scheduleCode?: string;
+  status: string;
+  location?: string;
+  meetings: ScheduleMeeting[];
+};
+export type OfferedClass = {
+  id: string;
+  code: string;
+  name: string;
+  type?: string;
+  hours?: number;
+  classCode: string;
+  professor?: string;
+  scheduleCode?: string;
+  startDate?: string;
+  endDate?: string;
+  location?: string;
+  meetings: ScheduleMeeting[];
+  availability: "available" | "selected" | "missing_prerequisite" | "unavailable";
+  availabilityLabel: string;
+  selectable: boolean;
+  selected: boolean;
+  reservedForCourse?: boolean;
+};
+export type CurriculumComponent = { code: string; name: string; hours: number; period: string; type: string; completed?: boolean; prerequisites?: string[] };
+export type WorkloadCategory = { name: string; completedHours: number; requiredHours: number };
+export type ComplementaryActivityStatus = "submitted" | "approved" | "rejected" | "returned" | "cancelled" | "unknown";
+export type ComplementaryActivity = {
+  id: string;
+  submittedAt: string;
+  category: string;
+  type: string;
+  description: string;
+  requestedHours: number;
+  approvedHours: number;
+  status: ComplementaryActivityStatus;
+  statusLabel: string;
+};
+export type ComplementaryActivityOption = {
+  id: string;
+  group: string;
+  name: string;
+  maxHours: number;
+};
+export type NoticeCategory = "course" | "assessment" | "deadline" | "enrollment" | "coordination" | "institutional" | "material" | "event" | "other";
+export type NoticeSource = "university" | "coordination" | "manual";
+export type AcademicNotificationCategory = "notices";
+export type AcademicNotificationPreferences = Record<AcademicNotificationCategory, boolean> & {
+  quietHours: { enabled: boolean; start: string; end: string };
+};
+export type AcademicNotice = {
+  id: string;
+  title: string;
+  summary: string;
+  publishedAt: string;
+  source: NoticeSource;
+  sourceLabel: string;
+  category: NoticeCategory;
+  author?: string;
+  courseCode?: string;
+  courseName?: string;
+  period?: string;
+  link?: string;
+  imageUrl?: string;
+  readAt?: string;
+  archived?: boolean;
+};
+
+export type AcademicSnapshot = {
+  student: {
+    name: string;
+    course: string;
+    entryPeriod?: string;
+    admissionType?: string;
+    curriculum?: string;
+    status?: string;
+    standardCompletion?: string;
+    maximumCompletion?: string;
+  };
+  period: string;
+  pendingActivities: number;
+  activities: AcademicActivity[];
+  completedHours?: number;
+  requiredHours?: number;
+  integralizationPercent?: number;
+  courses: AcademicCourse[];
+  calendarEvents: AcademicEvent[];
+  curriculum: CurriculumComponent[];
+  workload: WorkloadCategory[];
+  complementaryActivities?: ComplementaryActivity[];
+  complementaryActivityOptions?: ComplementaryActivityOption[];
+  enrollmentPeriod?: string;
+  enrollmentOpen?: boolean;
+  enrollmentRequests: EnrollmentRequest[];
+  offeredClasses: OfferedClass[];
+  notices: AcademicNotice[];
+};
