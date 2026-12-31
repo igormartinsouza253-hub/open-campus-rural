@@ -28,11 +28,11 @@ O usuário deve evitar inserir dados pessoais de terceiros sem base legal e auto
 
 O usuário é exclusivamente responsável por verificar a legalidade e obter as autorizações necessárias antes de gravar aulas, professores, colegas ou terceiros. Deve respeitar direitos de voz, imagem, personalidade, autorais e normas da instituição.
 
-A funcionalidade de gravação não constitui autorização para gravar. O usuário responde pelo conteúdo gravado e por qualquer transcrição ou resumo enviado a serviços externos de IA.
+A funcionalidade de gravação não constitui autorização para gravar. O usuário responde pelo conteúdo gravado.
 
 ## 5. Integrações externas
 
-Autenticação, banco de dados, hospedagem, armazenamento e recursos opcionais podem depender de fornecedores externos, como Clerk, Neon, Vercel, Microsoft OneDrive e OpenAI. O uso desses recursos também está sujeito aos termos e políticas dos respectivos fornecedores.
+Autenticação, banco de dados, hospedagem, armazenamento e recursos opcionais podem depender de fornecedores externos, como Clerk, Neon, Vercel e Microsoft OneDrive. O uso desses recursos também está sujeito aos termos e políticas dos respectivos fornecedores.
 
 Integrações opcionais só devem ser habilitadas quando o usuário compreender quais dados serão enviados e para qual finalidade.
 

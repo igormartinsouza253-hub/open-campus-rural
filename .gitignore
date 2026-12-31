@@ -44,6 +44,9 @@ yarn-error.log*
 skills-lock.json
 /tmp/
 
+# local validation logs
+/validation-*.log
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

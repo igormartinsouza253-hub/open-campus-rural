@@ -1,4 +1,5 @@
 import { ClerkProvider } from "@clerk/nextjs";
+import { ptBR } from "@clerk/localizations";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
@@ -9,7 +10,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInFallbackRedirectUrl="/app"
       signUpFallbackRedirectUrl="/app"
       afterSignOutUrl="/entrar"
-      localization={{ signIn: { start: { title: "Acesse o Campus Rural", subtitle: "Use sua conta para continuar" } } }}
+      localization={ptBR}
     >
       {children}
     </ClerkProvider>
