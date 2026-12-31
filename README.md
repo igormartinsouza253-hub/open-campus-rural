@@ -29,14 +29,13 @@ export const CAMPUS_CONFIG = {
 
 - cadastro manual de perfil acadêmico, disciplinas, turmas, horários, avaliações e notas;
 - calendário de atividades e acompanhamento de horas complementares;
-- cadernos, notas, materiais e gravações de aula;
+- cadernos, notas, materiais e gravações de aula: grave a aula, salve o áudio no seu OneDrive e ouça depois;
 - organização por disciplina e consulta de conteúdos;
 - mapa e informações de localização do campus;
 - avisos públicos e preferências de notificação;
 - experiência PWA com recursos offline por usuário;
 - autenticação e isolamento de dados por conta;
-- armazenamento opcional no OneDrive pessoal do usuário;
-- transcrição e resumo opcionais com OpenAI.
+- armazenamento opcional no OneDrive pessoal do usuário.
 
 ## Stack
 
@@ -45,7 +44,7 @@ export const CAMPUS_CONFIG = {
 - Clerk para autenticação;
 - PostgreSQL/Neon e Drizzle ORM;
 - Vercel para hospedagem e funções;
-- Web Push, Microsoft Graph/OneDrive e OpenAI, quando configurados.
+- Web Push e Microsoft Graph/OneDrive, quando configurados.
 
 ## Requisitos
 
@@ -95,7 +94,6 @@ Variáveis de ambiente:
 **Opcionais**
 - Banco direto: `DATABASE_URL_UNPOOLED` (conexão sem pool usada por `getDirectPool`) e `POSTGRES_URL_NON_POOLING` (fallback lido se `DATABASE_URL_UNPOOLED` estiver vazia).
 - OneDrive/Microsoft Entra: `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_PRIVATE_KEY`, `ONEDRIVE_CERT_THUMBPRINT`, `ONEDRIVE_REDIRECT_URI` (URL de retorno do OAuth) e `ONEDRIVE_TOKEN_ENCRYPTION_KEY` (chave base64 de 32 bytes usada para cifrar o token de atualização).
-- OpenAI: `OPENAI_API_KEY`, `OPENAI_TRANSCRIPTION_MODEL` e `OPENAI_SUMMARY_MODEL`.
 - Web Push: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
 
 Use valores exclusivos de desenvolvimento. Consulte [.env.example](.env.example) para o modelo sem credenciais.

@@ -26,7 +26,7 @@ export async function GET() {
       pool.query("SELECT notice_id, read_at, archived, updated_at FROM notice_states WHERE user_id=$1", [userId]),
       pool.query("SELECT id, notebook_id, parent_id, name, created_at, updated_at FROM notebook_material_folders WHERE user_id=$1", [userId]),
       pool.query("SELECT id, notebook_id, notebook_name, course_code, period, folder_id, object_id, display_name, original_name, mime_type, size_bytes, source, deleted_at, created_at, updated_at FROM notebook_material_files WHERE user_id=$1", [userId]),
-      pool.query("SELECT id, note_id, course_code, course_name, period, lesson_label, title, file_name, mime_type, object_id, size_bytes, duration_seconds, transcript, summary, status, created_at, updated_at FROM lecture_recordings WHERE user_id=$1", [userId]),
+      pool.query("SELECT id, note_id, course_code, course_name, period, lesson_label, title, file_name, mime_type, object_id, size_bytes, duration_seconds, created_at, updated_at FROM lecture_recordings WHERE user_id=$1", [userId]),
       pool.query("SELECT id, material_id, note_id, kind, created_at FROM notebook_material_references WHERE user_id=$1", [userId]),
       pool.query("SELECT preferences, created_at FROM push_subscriptions WHERE user_id=$1", [userId]),
     ]);

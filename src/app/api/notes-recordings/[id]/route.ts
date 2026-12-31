@@ -3,13 +3,13 @@ import { getPool } from "@/db";
 import { requireNotesStorageSession as requireRegisteredDevice } from "@/lib/auth";
 
 const idSchema = z.string().uuid();
-const patchSchema = z.object({ title: z.string().min(1).max(240).optional(), lessonLabel: z.string().max(240).nullable().optional(), transcript: z.string().max(1_000_000).optional(), summary: z.string().max(300_000).optional() }).refine((value) => Object.keys(value).length > 0);
+const patchSchema = z.object({ title: z.string().min(1).max(240).optional(), lessonLabel: z.string().max(240).nullable().optional() }).refine((value) => Object.keys(value).length > 0);
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const [session, { id }, payload] = await Promise.all([requireRegisteredDevice(), context.params, request.json().then((body) => patchSchema.parse(body))]);
     idSchema.parse(id);
-    const result = await getPool().query(`UPDATE lecture_recordings SET title = COALESCE($3, title), lesson_label = CASE WHEN $4::boolean THEN $5 ELSE lesson_label END, transcript = COALESCE($6, transcript), summary = COALESCE($7, summary), updated_at = now() WHERE id = $1 AND user_id = $2 RETURNING id`, [id, session.userId, payload.title ?? null, Object.prototype.hasOwnProperty.call(payload, "lessonLabel"), payload.lessonLabel ?? null, payload.transcript ?? null, payload.summary ?? null]);
+    const result = await getPool().query(`UPDATE lecture_recordings SET title = COALESCE($3, title), lesson_label = CASE WHEN $4::boolean THEN $5 ELSE lesson_label END, updated_at = now() WHERE id = $1 AND user_id = $2 RETURNING id`, [id, session.userId, payload.title ?? null, Object.prototype.hasOwnProperty.call(payload, "lessonLabel"), payload.lessonLabel ?? null]);
     if (!result.rowCount) return Response.json({ error: "Gravação não encontrada." }, { status: 404 });
     return Response.json({ ok: true });
   } catch (error) {

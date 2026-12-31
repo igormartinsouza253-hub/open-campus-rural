@@ -20,7 +20,7 @@ Dependendo dos recursos utilizados, o Campus Rural pode tratar:
 - **Conta e autenticação:** identificador da conta Clerk, endereço de e-mail principal e informações técnicas necessárias à sessão.
 - **Dados acadêmicos inseridos pelo usuário:** curso, período, disciplinas, códigos, turmas, docentes, horários, locais, avaliações, notas, frequência, atividades e eventos.
 - **Cadernos e conteúdo:** títulos, textos, notas, preferências, links, materiais anexados, metadados de arquivos e lixeira.
-- **Gravações de aula:** arquivos de áudio, duração, metadados, transcrições e resumos. Uma gravação pode conter voz, imagem ou informações de professores, colegas e terceiros.
+- **Gravações de aula:** arquivos de áudio, duração e metadados. Uma gravação pode conter voz, imagem ou informações de professores, colegas e terceiros.
 - **Preferências e operação:** inscrições e preferências de notificações, estado de avisos, informações de dispositivo e registros técnicos necessários à segurança e diagnóstico.
 
 O serviço não deve ser usado para inserir dados pessoais de terceiros sem base legal e autorização apropriadas.
@@ -35,7 +35,7 @@ O controlador deve definir e documentar a base legal aplicável a cada finalidad
 
 O usuário é responsável por verificar, antes de gravar, se possui autorização e base legal para registrar a aula e a voz de professores, colegas ou outras pessoas. Deve observar regras institucionais, direitos de personalidade, direitos autorais e normas aplicáveis. Não grave conversas privadas ou pessoas sem autorização quando ela for necessária.
 
-Quando a transcrição ou resumo por IA estiver habilitado, áudio ou texto poderá ser enviado à API da OpenAI configurada pelo operador. O usuário deve informar os participantes e obter as autorizações necessárias antes de realizar esse envio. A opção deve permanecer desativada quando não houver base legal ou autorização.
+O áudio das gravações é armazenado no banco da aplicação ou na pasta de aplicativo do OneDrive do próprio usuário, conforme a integração habilitada, e não é enviado a provedores de IA.
 
 ## 5. Onde os dados ficam
 
@@ -44,7 +44,6 @@ Quando a transcrição ou resumo por IA estiver habilitado, áudio ou texto pode
 - **Vercel:** execução e hospedagem da aplicação, podendo gerar registros técnicos e de segurança.
 - **Dispositivo do usuário:** cache offline local em IndexedDB/Cache Storage, com expiração de dados acadêmicos em até 7 dias sem renovação; o usuário pode limpar os dados do navegador.
 - **OneDrive:** quando conectado pelo usuário, materiais podem ser enviados à pasta de aplicativo (AppFolder) da conta Microsoft do próprio usuário.
-- **OpenAI:** quando a integração opcional é utilizada, os dados enviados são processados conforme os termos e políticas do provedor.
 
 O operador deve revisar contratos, regiões de processamento, suboperadores e configurações de retenção dos fornecedores antes de disponibilizar a instância.
 
