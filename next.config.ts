@@ -7,12 +7,13 @@ const academicPortalOrigin = new URL(CAMPUS_CONFIG.sources.academicPortalBaseUrl
 
 const APP_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live https://challenges.cloudflare.com https://*.protect.clerk.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
+  "img-src 'self' data: blob: https: https://img.clerk.com",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live ${institutionPortalOrigin} ${academicPortalOrigin} https://graph.microsoft.com https://login.microsoftonline.com https://tile.openstreetmap.org`,
-  "frame-src 'self' https://www.openstreetmap.org https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live",
+  "worker-src 'self' blob:",
+  `connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live https://*.protect.clerk.com:* ${institutionPortalOrigin} ${academicPortalOrigin} https://graph.microsoft.com https://login.microsoftonline.com https://tile.openstreetmap.org`,
+  "frame-src 'self' https://www.openstreetmap.org https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live https://challenges.cloudflare.com https://*.protect.clerk.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
