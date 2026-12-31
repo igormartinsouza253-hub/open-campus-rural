@@ -1,7 +1,8 @@
-const VERSION = "v15";
+const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const PAGE_CACHE = `campus-rural-pages-${VERSION}`;
 const ASSET_CACHE = `campus-rural-assets-${VERSION}`;
 const NOTES_DATA_CACHE = `campus-rural-notes-data-${VERSION}`;
+const MEDIA_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const APP_ROUTES = [
   "/app",
   "/app/calendario",
@@ -40,21 +41,24 @@ function assetsFromHtml(html) {
   return [...assets];
 }
 
+function cacheableStatus(response) {
+  return response.status === 200;
+}
+
 async function cacheAsset(value) {
   const request = new Request(value, { credentials: "include" });
   const cache = await caches.open(ASSET_CACHE);
   if (await cache.match(request)) return;
   const response = await fetch(request);
-  if (response.ok) await cache.put(request, response);
+  if (cacheableStatus(response)) await cache.put(request, response);
 }
 
-async function cachePage(pathname) {
-  const response = await fetch(new Request(pathname, {
-    credentials: "include",
-  }));
-  if (!response.ok || response.redirected || !response.headers.get("content-type")?.includes("text/html")) return;
-  const html = await response.clone().text();
-  await (await caches.open(PAGE_CACHE)).put(pageKey(pathname), response);
+async function storePage(pathname, response) {
+  const key = pageKey(pathname);
+  const forHtml = response.clone();
+  const forCache = response.clone();
+  const html = await forHtml.text();
+  await (await caches.open(PAGE_CACHE)).put(key, forCache);
   await Promise.allSettled(assetsFromHtml(html).map(cacheAsset));
 }
 
@@ -62,14 +66,15 @@ async function warmOfflineCache() {
   const cache = await caches.open(PAGE_CACHE);
   const cachedRoutes = await Promise.all(APP_ROUTES.map((route) => cache.match(pageKey(route))));
   if (cachedRoutes.every(Boolean)) return;
-  await Promise.allSettled(APP_ROUTES.map(cachePage));
+  await Promise.allSettled(APP_ROUTES.map(async (route) => {
+    const response = await fetch(new Request(route, { credentials: "include" }));
+    if (!response.ok || response.redirected || !response.headers.get("content-type")?.includes("text/html")) return;
+    await storePage(route, response);
+  }));
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(Promise.all([
-    Promise.allSettled(PUBLIC_ASSETS.map(cacheAsset)),
-    warmOfflineCache(),
-  ]));
+  event.waitUntil(Promise.allSettled(PUBLIC_ASSETS.map(cacheAsset)));
   self.skipWaiting();
 });
 
@@ -120,15 +125,13 @@ function fetchWithTimeout(request, timeoutMs = 4500) {
   ]);
 }
 
-async function navigationResponse(request) {
+async function navigationResponse(request, event) {
   const key = pageKey(request.url);
   try {
     const response = await fetchWithTimeout(request);
-    if (response.ok && !response.redirected) {
-      const copy = response.clone();
-      const html = await copy.text();
-      await (await caches.open(PAGE_CACHE)).put(key, response.clone());
-      await Promise.allSettled(assetsFromHtml(html).map(cacheAsset));
+    if (response.ok && !response.redirected && response.headers.get("content-type")?.includes("text/html")) {
+      const task = storePage(request.url, response.clone()).catch(() => undefined);
+      try { event.waitUntil(task); } catch { void task; }
     }
     return response;
   } catch {
@@ -138,18 +141,94 @@ async function navigationResponse(request) {
   }
 }
 
-async function notesDataResponse(request, cacheFirst = false) {
+async function notesDataResponse(request) {
   const cache = await caches.open(NOTES_DATA_CACHE);
-  if (cacheFirst) {
-    const cached = await cache.match(request);
-    if (cached) return cached;
-  }
   try {
     const response = await fetchWithTimeout(request, 6000);
-    if (response.ok) await cache.put(request, response.clone());
+    if (cacheableStatus(response)) await cache.put(request, response.clone());
     return response;
   } catch {
     return (await cache.match(request)) || Response.error();
+  }
+}
+
+function fetchWithHeaderTimeout(request, timeoutMs = 20_000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+async function cacheMediaResponse(cache, request, response) {
+  try {
+    const bytes = await response.arrayBuffer();
+    const headers = new Headers(response.headers);
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    headers.delete("content-range");
+    headers.delete("transfer-encoding");
+    headers.set("content-length", String(bytes.byteLength));
+    headers.set("x-sw-cached-at", String(Date.now()));
+    await cache.put(request, new Response(bytes, { status: 200, headers }));
+  } catch {
+    // Corpo interrompido ou não consumível: não guarda cópia parcial.
+  }
+}
+
+function parseRangeHeader(value) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec((value || "").trim());
+  if (!match) return null;
+  const start = match[1] === "" ? null : Number(match[1]);
+  const end = match[2] === "" ? null : Number(match[2]);
+  if (start === null && end === null) return null;
+  return { start, end };
+}
+
+async function cachedMediaResponse(cache, request) {
+  const cached = await cache.match(request);
+  if (!cached) return new Response("Mídia indisponível offline.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
+  const cachedAt = Number(cached.headers.get("x-sw-cached-at") || 0);
+  if (!cachedAt || Date.now() - cachedAt > MEDIA_CACHE_TTL_MS) {
+    await cache.delete(request);
+    return new Response("Mídia expirada offline. Conecte-se para baixar novamente.", { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+  const rangeHeader = request.headers.get("range");
+  if (!rangeHeader) return cached;
+  const range = parseRangeHeader(rangeHeader);
+  if (!range) return cached;
+  const bytes = new Uint8Array(await cached.arrayBuffer());
+  const total = bytes.byteLength;
+  const start = range.start === null ? Math.max(0, total - (range.end || 0)) : range.start;
+  const end = range.start === null ? total - 1 : Math.min(range.end ?? total - 1, total - 1);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= total || end < start) {
+    return new Response(null, {
+      status: 416,
+      headers: { "content-range": `bytes */${total}`, "accept-ranges": "bytes" },
+    });
+  }
+  const headers = new Headers(cached.headers);
+  headers.set("content-range", `bytes ${start}-${end}/${total}`);
+  headers.set("content-length", String(end - start + 1));
+  headers.set("accept-ranges", "bytes");
+  return new Response(bytes.slice(start, end + 1), { status: 206, headers });
+}
+
+async function mediaResponse(request, event) {
+  const cache = await caches.open(NOTES_DATA_CACHE);
+  const hasRange = request.headers.has("range");
+  try {
+    const response = await fetchWithHeaderTimeout(request, 20_000);
+    if (response.status === 404 || response.status === 410) {
+      const task = cache.delete(request).catch(() => undefined);
+      try { event.waitUntil(task); } catch { void task; }
+      return response;
+    }
+    if (!hasRange && response.status === 200) {
+      const task = cacheMediaResponse(cache, request, response.clone());
+      try { event.waitUntil(task); } catch { void task; }
+    }
+    return response;
+  } catch {
+    return cachedMediaResponse(cache, request);
   }
 }
 
@@ -157,7 +236,7 @@ async function assetResponse(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) await (await caches.open(ASSET_CACHE)).put(request, response.clone());
+  if (cacheableStatus(response)) await (await caches.open(ASSET_CACHE)).put(request, response.clone());
   return response;
 }
 
@@ -166,7 +245,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
 
   if (event.request.mode === "navigate") {
-    event.respondWith(navigationResponse(event.request));
+    event.respondWith(navigationResponse(event.request, event));
     return;
   }
 
@@ -177,7 +256,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (/^\/api\/(?:notebook-materials|notes-recordings)\/[^/]+\/(?:content|audio)$/.test(url.pathname)) {
-    event.respondWith(notesDataResponse(event.request, true));
+    event.respondWith(mediaResponse(event.request, event));
     return;
   }
 

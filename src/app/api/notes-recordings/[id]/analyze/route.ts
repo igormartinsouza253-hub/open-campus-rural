@@ -2,17 +2,38 @@ import { z } from "zod";
 import { getPool } from "@/db";
 import { isAuthError } from "@/lib/api-helpers";
 import { requireAppUser } from "@/lib/auth";
-import { localLectureSummary } from "@/lib/notes-recordings";
+import { oneDriveDownloadUrl } from "@/lib/onedrive";
+import { analyzeRecording, MAX_TRANSCRIPTION_BYTES } from "@/lib/recording-analysis";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export const maxDuration = 300;
 
-function responseText(payload: unknown) {
-  const data = payload as { output_text?: string; output?: Array<{ content?: Array<{ text?: string }> }> };
-  return data.output_text || data.output?.flatMap((item) => item.content || []).map((item) => item.text || "").join("\n").trim() || "";
+type RecordingAnalysisMetaRow = {
+  size_bytes: number;
+  object_size_bytes: number | null;
+  storage_backend: string;
+  storage_key: string | null;
+  mime_type: string;
+  file_name: string;
+  transcript: string;
+  summary: string;
+  course_name: string;
+  lesson_label: string | null;
+};
+
+type RecordingAnalysisBlobRow = {
+  audio_data: Buffer | null;
+  object_file_data: Buffer | null;
+};
+
+function toBytes(value: Buffer | null | undefined) {
+  if (!value || !value.length) return null;
+  const bytes = new Uint8Array(value.length);
+  bytes.set(value);
+  return bytes;
 }
 
-export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const pool = getPool();
   let id = "";
   let userId = "";
@@ -23,18 +44,18 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     if (!limit.ok) return rateLimitResponse(limit.retryAfterSeconds);
 
     id = z.string().uuid().parse((await context.params).id);
-    const result = await pool.query<{
-      audio_data: Buffer | null;
-      mime_type: string;
-      file_name: string;
-      transcript: string;
-      course_name: string;
-      lesson_label: string | null;
-    }>(
-      `SELECT COALESCE(o.file_data, r.audio_data) AS audio_data,
+    const body = await request.json().catch(() => null) as { regenerate?: unknown } | null;
+    const regenerate = new URL(request.url).searchParams.get("regenerate") === "1" || body?.regenerate === true;
+
+    const metaResult = await pool.query<RecordingAnalysisMetaRow>(
+      `SELECT r.size_bytes,
+              o.size_bytes AS object_size_bytes,
+              COALESCE(o.storage_backend, 'postgres') AS storage_backend,
+              o.storage_key,
               r.mime_type,
               r.file_name,
               r.transcript,
+              r.summary,
               r.course_name,
               r.lesson_label
          FROM lecture_recordings r
@@ -43,63 +64,77 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
         WHERE r.id = $1 AND r.user_id = $2`,
       [id, userId],
     );
-    const row = result.rows[0];
+    const row = metaResult.rows[0];
     if (!row) return Response.json({ error: "Gravação não encontrada." }, { status: 404 });
 
-    await pool.query(`UPDATE lecture_recordings SET status = 'processing', updated_at = now() WHERE id = $1 AND user_id = $2`, [id, userId]);
-    const apiKey = process.env.OPENAI_API_KEY;
-    let transcript = row.transcript;
-    if (!transcript.trim()) {
-      if (!apiKey) {
-        return Response.json({ error: "Transcrição indisponível neste servidor." }, { status: 503 });
-      }
-      if (!row.audio_data || !row.audio_data.length) {
-        return Response.json({ error: "Arquivo de áudio não encontrado." }, { status: 404 });
-      }
-      if (row.audio_data.length > 25 * 1024 * 1024) {
-        return Response.json({ error: "A gravação é muito longa para uma única transcrição. Divida-a em partes menores." }, { status: 413 });
-      }
-      const audio = new Uint8Array(row.audio_data.length);
-      audio.set(row.audio_data);
-      const form = new FormData();
-      form.set("model", process.env.OPENAI_TRANSCRIPTION_MODEL || "gpt-4o-mini-transcribe");
-      form.set("language", "pt");
-      form.set("file", new File([audio], row.file_name, { type: row.mime_type }));
-      const transcriptionResponse = await fetch("https://api.openai.com/v1/audio/transcriptions", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}` },
-        body: form,
-      });
-      if (!transcriptionResponse.ok) {
-        throw new Error("TRANSCRIPTION_UPSTREAM_FAILED");
-      }
-      transcript = String(((await transcriptionResponse.json()) as { text?: string }).text || "").trim();
+    const sizeBytes = Math.max(row.object_size_bytes ?? 0, row.size_bytes ?? 0);
+    const transcript = row.transcript || "";
+    const summary = row.summary || "";
+    const needsBytes = (regenerate || !transcript.trim()) && sizeBytes <= MAX_TRANSCRIPTION_BYTES;
+
+    let audioData: Uint8Array | null = null;
+    if (needsBytes) {
+      const blobResult = await pool.query<RecordingAnalysisBlobRow>(
+        `SELECT r.audio_data,
+                o.file_data AS object_file_data
+           FROM lecture_recordings r
+           LEFT JOIN notebook_material_objects o
+             ON o.id = r.object_id AND o.user_id = r.user_id
+          WHERE r.id = $1 AND r.user_id = $2`,
+        [id, userId],
+      );
+      const blob = blobResult.rows[0];
+      audioData = toBytes(blob?.object_file_data) || toBytes(blob?.audio_data);
     }
 
-    let summary = localLectureSummary(transcript);
-    if (apiKey && transcript) {
-      const summaryResponse = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          model: process.env.OPENAI_SUMMARY_MODEL || "gpt-4.1-mini",
-          input: `Você é um tutor universitário. Transforme a transcrição abaixo em uma anotação de aula fiel, em português do Brasil, usando Markdown. Inclua: resumo executivo, conceitos-chave, explicações organizadas, exemplos/fórmulas citados, dúvidas ou pontos incertos, perguntas para revisão e próximos passos. Não invente informações. Disciplina: ${row.course_name}. Aula: ${row.lesson_label || "não informada"}.\n\nTRANSCRIÇÃO:\n${transcript.slice(0, 180_000)}`,
-        }),
-      });
-      if (summaryResponse.ok) summary = responseText(await summaryResponse.json()) || summary;
-    }
-
-    await pool.query(
-      `UPDATE lecture_recordings SET transcript = $3, summary = $4, status = 'complete', updated_at = now() WHERE id = $1 AND user_id = $2`,
-      [id, userId, transcript, summary],
-    );
-    return Response.json({ transcript, summary, status: "complete" });
+    const analysis = await analyzeRecording({
+      recording: {
+        id,
+        transcript,
+        summary,
+        courseName: row.course_name,
+        lessonLabel: row.lesson_label,
+        mimeType: row.mime_type,
+        fileName: row.file_name,
+        audioData,
+        sizeBytes,
+        storageBackend: row.storage_backend,
+        storageKey: row.storage_key,
+      },
+      apiKey: process.env.OPENAI_API_KEY,
+      regenerate,
+      downloadAudio: async () => {
+        if (!row.storage_key || sizeBytes > MAX_TRANSCRIPTION_BYTES) return null;
+        const downloadUrl = await oneDriveDownloadUrl(userId, row.storage_key);
+        const downloadResponse = await fetch(downloadUrl, { cache: "no-store", signal: AbortSignal.timeout(120_000) });
+        if (!downloadResponse.ok) throw new Error("ONEDRIVE_AUDIO_DOWNLOAD_FAILED");
+        return new Uint8Array(await downloadResponse.arrayBuffer());
+      },
+      store: {
+        async markProcessing() {
+          await pool.query(`UPDATE lecture_recordings SET status = 'processing', updated_at = now() WHERE id = $1 AND user_id = $2`, [id, userId]);
+        },
+        async saveComplete(transcript, summary) {
+          await pool.query(
+            `UPDATE lecture_recordings SET transcript = $3, summary = $4, status = 'complete', updated_at = now() WHERE id = $1 AND user_id = $2`,
+            [id, userId, transcript, summary],
+          );
+        },
+        async saveError(patch) {
+          await pool.query(
+            `UPDATE lecture_recordings SET status = 'error', transcript = COALESCE($3, transcript), updated_at = now() WHERE id = $1 AND user_id = $2`,
+            [id, userId, patch?.transcript ?? null],
+          );
+        },
+      },
+    });
+    return Response.json(analysis.body, { status: analysis.status });
   } catch (error) {
     if (id && userId) {
       await pool.query(`UPDATE lecture_recordings SET status = 'error', updated_at = now() WHERE id = $1 AND user_id = $2`, [id, userId]).catch(() => undefined);
     }
     if (isAuthError(error)) return Response.json({ error: "Acesso não autorizado." }, { status: 401 });
     if (error instanceof z.ZodError) return Response.json({ error: "Gravação inválida." }, { status: 400 });
-    return Response.json({ error: "Não foi possível analisar a aula." }, { status: 500 });
+    return Response.json({ error: "Não foi possível analisar a aula. Tente novamente." }, { status: 500 });
   }
 }

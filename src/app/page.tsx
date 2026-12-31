@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 const highlights = [
   { icon: CalendarDays, title: "Calendário acadêmico", text: "Calendário anual, avaliações e prazos em uma única visão." },
   { icon: GraduationCap, title: "Curso completo", text: "Turmas, integralização, carga horária e estrutura curricular." },
-  { icon: ShieldCheck, title: "Acesso protegido", text: "Até três aparelhos, alerta de novo acesso e credenciais cifradas." },
+  { icon: ShieldCheck, title: "Acesso protegido", text: "Entrada com Clerk e dados acadêmicos isolados por conta." },
 ];
 
 export default function Home() {

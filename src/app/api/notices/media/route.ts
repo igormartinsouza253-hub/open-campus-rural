@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   try {
     await requireAppUser();
     const requested = new URL(request.url).searchParams.get("ids")?.split(",") || [];
-    const ids = [...new Set(requested.map((value) => value.match(/^institution-(\d+)$/)?.[1]).filter((value): value is string => Boolean(value)))].slice(0, 30);
+    const ids = [...new Set(requested.map((value) => value.match(/^(?:institution|portal)-(\d+)$/)?.[1]).filter((value): value is string => Boolean(value)))].slice(0, 30);
     if (!ids.length) return Response.json({ images: {} });
     const params = new URLSearchParams({
       include: ids.join(","),
@@ -41,7 +41,10 @@ export async function GET(request: Request) {
     });
     if (!response.ok) return Response.json({ images: {} });
     const posts = await response.json() as WordpressPost[];
-    const images = Object.fromEntries(posts.map((post) => [`institution-${post.id}`, officialImage(post)]).filter((entry): entry is [string, string] => Boolean(entry[1])));
+    const images = Object.fromEntries(posts.flatMap((post) => {
+      const image = officialImage(post);
+      return image ? [[`portal-${post.id}`, image], [`institution-${post.id}`, image]] : [];
+    }));
     return Response.json({ images }, { headers: { "cache-control": "private, max-age=1800" } });
   } catch (error) {
     return Response.json({ images: {} }, { status: isAuthError(error) ? 401 : 500 });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getPool } from "@/db";
 import { requireNotesStorageSession as requireRegisteredDevice } from "@/lib/auth";
 import { safeMaterialName } from "@/lib/notebook-materials";
+import { MATERIAL_OBJECT_RETENTION_SQL } from "@/lib/material-object-retention";
 
 const patchSchema = z.object({ displayName: z.string().min(1).max(240).optional(), folderId: z.string().uuid().nullable().optional(), notebookId: z.string().min(1).max(180).optional(), notebookName: z.string().min(1).max(240).optional(), courseCode: z.string().min(1).max(80).optional(), period: z.string().min(1).max(40).optional(), restore: z.boolean().optional() });
 
@@ -30,7 +31,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     const file = current.rows[0]; if (!file) { await client.query("ROLLBACK"); return new Response(null, { status: 404 }); }
     if (file.references > 0) { await client.query("ROLLBACK"); return Response.json({ error: "Este arquivo está sendo usado por uma nota e não pode ser excluído." }, { status: 409 }); }
     if (!permanent) await client.query(`UPDATE notebook_material_files SET deleted_at=now(),deleted_reason='manual',updated_at=now() WHERE id=$1 AND user_id=$2`, [id, session.userId]);
-    else { if (!file.deleted_at) { await client.query("ROLLBACK"); return Response.json({ error: "Mova o arquivo para a lixeira antes de excluí-lo definitivamente." }, { status: 409 }); } await client.query(`DELETE FROM notebook_material_files WHERE id=$1 AND user_id=$2`, [id, session.userId]); if (file.object_id) await client.query(`DELETE FROM notebook_material_objects object WHERE object.id=$1 AND object.user_id=$2 AND NOT EXISTS (SELECT 1 FROM notebook_material_files file WHERE file.object_id=object.id)`, [file.object_id, session.userId]); }
+    else { if (!file.deleted_at) { await client.query("ROLLBACK"); return Response.json({ error: "Mova o arquivo para a lixeira antes de excluí-lo definitivamente." }, { status: 409 }); } await client.query(`DELETE FROM notebook_material_files WHERE id=$1 AND user_id=$2`, [id, session.userId]); if (file.object_id) await client.query(`DELETE FROM notebook_material_objects object WHERE object.id=$1 AND object.user_id=$2 AND ${MATERIAL_OBJECT_RETENTION_SQL}`, [file.object_id, session.userId]); }
     await client.query("COMMIT"); return new Response(null, { status: 204 });
   } catch (error) { await client.query("ROLLBACK"); const unauthorized = error instanceof Error && /sess|device|access|auth/i.test(error.message); return new Response(null, { status: unauthorized ? 401 : 500 }); } finally { client.release(); }
 }

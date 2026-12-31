@@ -93,7 +93,8 @@ Variáveis de ambiente:
 - `DEVICE_COOKIE_SECRET`: segredo aleatório usado na proteção de estado/cookies.
 
 **Opcionais**
-- OneDrive/Microsoft Entra: `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_PRIVATE_KEY` e `ONEDRIVE_CERT_THUMBPRINT`.
+- Banco direto: `DATABASE_URL_UNPOOLED` (conexão sem pool usada por `getDirectPool`) e `POSTGRES_URL_NON_POOLING` (fallback lido se `DATABASE_URL_UNPOOLED` estiver vazia).
+- OneDrive/Microsoft Entra: `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_PRIVATE_KEY`, `ONEDRIVE_CERT_THUMBPRINT`, `ONEDRIVE_REDIRECT_URI` (URL de retorno do OAuth) e `ONEDRIVE_TOKEN_ENCRYPTION_KEY` (chave base64 de 32 bytes usada para cifrar o token de atualização).
 - OpenAI: `OPENAI_API_KEY`, `OPENAI_TRANSCRIPTION_MODEL` e `OPENAI_SUMMARY_MODEL`.
 - Web Push: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT`.
 

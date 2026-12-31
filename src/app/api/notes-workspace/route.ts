@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getPool } from "@/db";
 import { requireNotesStorageSession as requireRegisteredDevice } from "@/lib/auth";
 import { inspectNotebookMaterialReferences } from "@/lib/notebook-material-references";
+import { MATERIAL_OBJECT_RETENTION_SQL } from "@/lib/material-object-retention";
 
 const payloadSchema = z.object({
   baseRevision: z.number().int().min(0).nullable(),
@@ -77,7 +78,7 @@ export async function PUT(request: Request) {
            AND NOT EXISTS (SELECT 1 FROM notebook_material_references ref WHERE ref.material_id=file.id)`,
         [session.userId],
       );
-      await client.query(`DELETE FROM notebook_material_objects AS object WHERE object.user_id=$1 AND NOT EXISTS (SELECT 1 FROM notebook_material_files file WHERE file.object_id=object.id)`, [session.userId]);
+      await client.query(`DELETE FROM notebook_material_objects AS object WHERE object.user_id=$1 AND ${MATERIAL_OBJECT_RETENTION_SQL}`, [session.userId]);
       await client.query("COMMIT");
       const row = saved.rows[0];
       return Response.json({ workspace: row.data, revision: row.revision, updatedAt: row.updated_at.toISOString() });
