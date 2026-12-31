@@ -1,3 +1,4 @@
+
 import type { NextConfig } from "next";
 import { CAMPUS_CONFIG } from "./src/lib/campus-config";
 
@@ -6,12 +7,12 @@ const academicPortalOrigin = new URL(CAMPUS_CONFIG.sources.academicPortalBaseUrl
 
 const APP_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://*.clerk.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com ${institutionPortalOrigin} ${academicPortalOrigin} https://graph.microsoft.com https://login.microsoftonline.com https://tile.openstreetmap.org`,
-  "frame-src 'self' https://www.openstreetmap.org https://*.clerk.accounts.dev https://*.clerk.com",
+  `connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live ${institutionPortalOrigin} ${academicPortalOrigin} https://graph.microsoft.com https://login.microsoftonline.com https://tile.openstreetmap.org`,
+  "frame-src 'self' https://www.openstreetmap.org https://*.clerk.accounts.dev https://*.clerk.com https://clerk.campusrural.live",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
